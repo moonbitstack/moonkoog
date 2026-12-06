@@ -177,7 +177,7 @@ def page(sections: str, rail: str, stats: str, total_items: int) -> str:
 <div class="lg-topbar-wrap">
   <header class="lg-topbar lg-glass">
     <a class="brand" href="index.html">
-      <span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moonkoog</title><defs><linearGradient id="koog-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f84ff"/><stop offset="1" stop-color="#5a4bf0"/></linearGradient></defs><path d="M28.12 6.24Q32.00 4.00 35.88 6.24L52.37 15.76Q56.25 18.00 56.25 22.48L56.25 41.52Q56.25 46.00 52.37 48.24L35.88 57.76Q32.00 60.00 28.12 57.76L11.63 48.24Q7.75 46.00 7.75 41.52L7.75 22.48Q7.75 18.00 11.63 15.76Z" fill="url(#koog-g)"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 46V34L22 22M32 34l10-12"/></g><circle cx="32" cy="46" r="4.4" fill="#fff"/><circle cx="21" cy="21" r="4.4" fill="#fff"/><circle cx="43" cy="21" r="4.4" fill="#0ca678" stroke="#fff" stroke-width="2.4"/></svg></span>
+      <span class="mark" aria-hidden="true"><img src="assets/logo.svg" alt="" width="26" height="26"></span>
       <span>moonkoog</span>
       <span class="brand-sub">agent graph · moonbit</span>
     </a>
