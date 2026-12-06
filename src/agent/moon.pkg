@@ -21,3 +21,14 @@ import {
   "moonbitstack/moonstate",
   "moonbitlang/async",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "agent_test.mbt": [ "native", "wasm", "js" ],
+    "koog_test.mbt": [ "native", "wasm", "js" ],
+    "langgraph_fixture_wbtest.mbt": [ "native", "wasm", "js" ],
+    "langgraph_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

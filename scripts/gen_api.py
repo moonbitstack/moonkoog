@@ -161,43 +161,81 @@ def render_item(kind: str, line: str, docs: dict[str, str]) -> str:
     return f'<div class="item" data-k="{kind}"><span class="kind">{kind}</span>{body}</div>'
 
 
-def page(sections: str, stats: str) -> str:
+def page(sections: str, rail: str, stats: str, total_items: int) -> str:
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>moonkoog — API reference</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
-  <a class="brand" href="index.html"><span class="dot"></span>moonkoog</a>
-  <p class="brand-sub">agents on the moonstate graph</p>
-  <nav class="side-nav">
-    <a href="index.html"><span class="at">#</span>overview</a>
-    <a href="guide.html"><span class="at">#</span>guide</a>
-    <a class="active" href="api.html"><span class="at">#</span>api</a>
-    <a href="tour.html"><span class="at">#</span>tour</a>
-    <a href="https://github.com/moonbitstack/moonkoog"><span class="at">#</span>github</a>
-  </nav>
-  <div class="side-foot">
-    <button class="theme-btn" id="theme">theme: system</button>
-  </div>
-</aside>
-<main>
-  <div class="hero">
-    <h1>API reference</h1>
-    <p class="tag">Every public item of every package, generated from the interfaces the compiler writes. {stats}</p>
-  </div>
-  {sections}
-  <footer>moonkoog · <a href="https://github.com/moonbitstack/moonkoog">github.com/moonbitstack/moonkoog</a></footer>
-</main>
+<canvas id="lg-backdrop" data-glisse-backdrop aria-hidden="true"></canvas>
+
+<div class="lg-topbar-wrap">
+  <header class="lg-topbar lg-glass">
+    <a class="brand" href="index.html">
+      <span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moonkoog</title><defs><linearGradient id="koog-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f84ff"/><stop offset="1" stop-color="#5a4bf0"/></linearGradient></defs><path d="M28.12 6.24Q32.00 4.00 35.88 6.24L52.37 15.76Q56.25 18.00 56.25 22.48L56.25 41.52Q56.25 46.00 52.37 48.24L35.88 57.76Q32.00 60.00 28.12 57.76L11.63 48.24Q7.75 46.00 7.75 41.52L7.75 22.48Q7.75 18.00 11.63 15.76Z" fill="url(#koog-g)"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 46V34L22 22M32 34l10-12"/></g><circle cx="32" cy="46" r="4.4" fill="#fff"/><circle cx="21" cy="21" r="4.4" fill="#fff"/><circle cx="43" cy="21" r="4.4" fill="#0ca678" stroke="#fff" stroke-width="2.4"/></svg></span>
+      <span>moonkoog</span>
+      <span class="brand-sub">agent graph · moonbit</span>
+    </a>
+
+    <nav class="top-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a class="active" href="api.html">API</a>
+      <a href="tour.html">Tour</a>
+      <a href="https://github.com/moonbitstack/moonkoog">GitHub</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="lg-segmented" role="group" aria-label="Theme">
+        <button type="button" data-theme-opt="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-theme-opt="system" aria-pressed="true">Auto</button>
+      </div>
+      <button type="button" class="lg-btn sm nav-toggle" data-nav-toggle aria-expanded="false" aria-label="Menu">Menu</button>
+    </div>
+  </header>
 </div>
+
+<div class="page-shell">
+  <div class="doc-layout">
+    <aside class="doc-rail lg-glass scroll-pane">
+      <p class="rail-title">Packages</p>
+      <nav class="rail-links">
+        {rail}
+      </nav>
+    </aside>
+
+    <main class="doc-content">
+      <section class="doc-hero lg-glass">
+        <span class="eyebrow lg-glass" style="padding:4px 10px;"><span class="dot"></span>generated from .mbti interfaces</span>
+        <h1>API reference</h1>
+        <p>Every public item of every package, generated automatically from the interfaces the compiler writes. {stats}</p>
+      </section>
+
+      <div class="api-controls lg-glass">
+        <label class="lg-search" aria-label="Filter API symbols">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);">/</span>
+          <input id="api-search" type="search" placeholder="Filter by symbol, signature, or doc comment...">
+        </label>
+        <span id="api-filter-count" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);">{total_items} items</span>
+      </div>
+
+      {sections}
+
+      <footer class="site-foot lg-glass">
+        <span><strong>moonkoog</strong> · generated by <code>scripts/gen_api.py</code></span>
+        <span><a href="index.html">Overview</a> · <a href="guide.html">Guide</a> · <a href="tour.html">Tour</a> · <a href="https://github.com/moonbitstack/moonkoog">github.com/moonbitstack/moonkoog</a></span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script src="glass.js"></script>
 <script src="site.js"></script>
 </body>
 </html>
@@ -209,6 +247,7 @@ def main() -> int:
         print("run `moon info` first: src/pkg.generated.mbti is missing", file=sys.stderr)
         return 1
     sections: list[str] = []
+    rail: list[str] = []
     items = 0
     packages = 0
     for name in ORDER:
@@ -221,6 +260,7 @@ def main() -> int:
         anchor = name.replace("/", "-") or "root"
         title = PACKAGE_TITLES.get(name, name)
         path = MODULE if name == "" else f"{MODULE}/{name}"
+        rail.append(f'<a href="#{anchor}">{html.escape(title)}</a>')
         blocks: list[str] = []
         for kind, lines in parse_mbti(mbti):
             rendered = [render_item(kind, line, docs) for line in lines]
@@ -229,8 +269,8 @@ def main() -> int:
                 f'<h3 class="group">{html.escape(kind)}</h3>' + "".join(rendered)
             )
         sections.append(
-            f'<section class="pkg" id="{anchor}">'
-            f'<h2><span class="at">#</span>{html.escape(title)} '
+            f'<section class="pkg lg-glass" id="{anchor}">'
+            f'<h2><span>{html.escape(title)}</span> '
             f'<code class="path">{html.escape(path)}</code></h2>'
             f'<p class="pdesc">{html.escape(PACKAGE_NOTES.get(name, ""))}</p>'
             + "".join(blocks)
@@ -238,7 +278,7 @@ def main() -> int:
         )
     stats = f"{items} public items across {packages} packages."
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page("".join(sections), stats), encoding="utf-8", newline="\n")
+    OUT.write_text(page("".join(sections), "".join(rail), stats, items), encoding="utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(ROOT)}: {items} items, {packages} packages")
     return 0
 

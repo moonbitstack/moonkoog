@@ -12,3 +12,9 @@ import {
   "moonbitstack/moonstate",
   "moonbitlang/async",
 } for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "serve_test.mbt": [ "native", "wasm", "js" ] },
+)

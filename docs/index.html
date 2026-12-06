@@ -4,83 +4,231 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>moonkoog — an agent framework for MoonBit</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
-  <a class="brand" href="index.html"><span class="dot"></span>moonkoog</a>
-  <p class="brand-sub">agents on the moonstate graph</p>
-  <nav class="side-nav">
-    <a class="active" href="index.html"><span class="at">#</span>overview</a>
-    <a href="guide.html"><span class="at">#</span>guide</a>
-    <a href="api.html"><span class="at">#</span>api</a>
-    <a href="tour.html"><span class="at">#</span>tour</a>
-    <a href="https://github.com/moonbitstack/moonkoog"><span class="at">#</span>github</a>
-  </nav>
-  <div class="side-foot">
-    <button class="theme-btn" id="theme">theme: system</button>
-  </div>
-</aside>
-<main>
-  <div class="hero">
-    <h1>moonkoog</h1>
-    <p class="tag">An agent framework for MoonBit. A run is a state graph: it checkpoints, it resumes, and it stops where you tell it to. Around that graph sit the prebuilt agents, the middleware pipeline, planning, teams, and the adapters that put an agent behind MCP, A2A, ACP and the Agent Protocol.</p>
-  </div>
+<canvas id="lg-backdrop" data-glisse-backdrop aria-hidden="true"></canvas>
 
-  <div class="install">
-    <span class="prompt">$</span>
-    <code>moon add moonbitstack/moonkoog</code>
-    <button class="copy">copy</button>
-  </div>
+<div class="lg-topbar-wrap">
+  <header class="lg-topbar lg-glass">
+    <a class="brand" href="index.html">
+      <span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moonkoog</title><defs><linearGradient id="koog-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f84ff"/><stop offset="1" stop-color="#5a4bf0"/></linearGradient></defs><path d="M28.12 6.24Q32.00 4.00 35.88 6.24L52.37 15.76Q56.25 18.00 56.25 22.48L56.25 41.52Q56.25 46.00 52.37 48.24L35.88 57.76Q32.00 60.00 28.12 57.76L11.63 48.24Q7.75 46.00 7.75 41.52L7.75 22.48Q7.75 18.00 11.63 15.76Z" fill="url(#koog-g)"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 46V34L22 22M32 34l10-12"/></g><circle cx="32" cy="46" r="4.4" fill="#fff"/><circle cx="21" cy="21" r="4.4" fill="#fff"/><circle cx="43" cy="21" r="4.4" fill="#0ca678" stroke="#fff" stroke-width="2.4"/></svg></span>
+      <span>moonkoog</span>
+      <span class="brand-sub">agent graph · moonbit</span>
+    </a>
 
-  <div class="cards">
-    <div class="card">
-      <span class="n">graph</span>
-      <h3>One engine</h3>
-      <p>The loop, the checkpoint, the interrupt, the sub-agent and the team are all the same graph. There is no second orchestration layer to learn.</p>
-    </div>
-    <div class="card">
-      <span class="n">pipeline</span>
-      <h3>Middleware as a chain</h3>
-      <p>Each model call and tool call passes through a chain that takes the rest as a function. Retry, fallback, limits, summarising and redaction are one shape.</p>
-    </div>
-    <div class="card">
-      <span class="n">plans</span>
-      <h3>Plans, not loops</h3>
-      <p>Plan-and-execute and goal-oriented search are strategies over that graph, so a run that replans still checkpoints and still resumes.</p>
-    </div>
-    <div class="card">
-      <span class="n">wire</span>
-      <h3>Every direction</h3>
-      <p>An agent served over MCP, reached over A2A, exported over ACP, or answering the Agent Protocol. Each adapter is a translation, not a fork.</p>
-    </div>
-  </div>
+    <nav class="top-nav" aria-label="Primary">
+      <a class="active" href="index.html">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="api.html">API</a>
+      <a href="tour.html">Tour</a>
+      <a href="https://github.com/moonbitstack/moonkoog">GitHub</a>
+    </nav>
 
-  <h2 class="section" id="first"><span class="at">#</span>First run</h2>
-  <p class="lede">A provider, a model and one question. The provider here is scripted, which is what a test — or this page — uses when there is no key.</p>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="lg-segmented" role="group" aria-label="Theme">
+        <button type="button" data-theme-opt="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-theme-opt="system" aria-pressed="true">Auto</button>
+      </div>
+      <button type="button" class="lg-btn sm nav-toggle" data-nav-toggle aria-expanded="false" aria-label="Menu">Menu</button>
+    </div>
+  </header>
+</div>
+
+<div class="page-shell">
+  <section class="hero-stage">
+    <div class="hero-editorial">
+      <span class="eyebrow lg-glass"><span class="dot"></span>moonbitstack / moonkoog</span>
+      <h1 class="display">Agents as <em>living</em> state graphs.</h1>
+      <p class="hero-lede">A run is a checkpointed graph over <code>moonstate</code>: it pauses, rewinds, delegates to sub-teams, and speaks MCP, A2A, ACP, and the Agent Protocol from one engine.</p>
+
+      <div class="install-pill lg-glass">
+        <span class="prompt">$</span>
+        <code>moon add moonbitstack/moonkoog</code>
+        <button type="button" class="lg-btn sm" data-copy="install">copy</button>
+      </div>
+
+      <div class="cta-row">
+        <a class="lg-btn primary" href="guide.html">Read the Guide</a>
+        <a class="lg-btn" href="tour.html">Open Tour Studio</a>
+        <a class="lg-btn" href="api.html">API Reference</a>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-item">
+          <strong>13 packages</strong>
+          <span>facade to protocols</span>
+        </div>
+        <div class="metric-item">
+          <strong>4 wire specs</strong>
+          <span>MCP · A2A · ACP · HTTP</span>
+        </div>
+        <div class="metric-item">
+          <strong>1 engine</strong>
+          <span>rewind &amp; interrupt built in</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="graph-frame lg-glass">
+      <div class="graph-chrome">
+        <div class="graph-title">
+          <strong>Interactive Graph</strong>
+          <span id="hg-count">0/8</span>
+        </div>
+        <div class="lg-segmented" role="group" aria-label="Graph view">
+          <button type="button" data-graph-mode="live" aria-pressed="true">Live Run</button>
+          <button type="button" data-graph-mode="topology" aria-pressed="false">Topology</button>
+        </div>
+      </div>
+
+      <div id="hg-scenario-bar" class="graph-chrome" style="padding-top:0;">
+        <div class="lg-segmented" role="group" aria-label="Run scenario">
+          <button type="button" data-home-scenario="answer" data-scenario="answer" aria-pressed="true">One answer</button>
+          <button type="button" data-home-scenario="tool" data-scenario="tool" aria-pressed="false">Tool call</button>
+          <button type="button" data-home-scenario="cap" data-scenario="cap" aria-pressed="false">Budget cap</button>
+        </div>
+        <span id="hg-note" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+
+      <div class="graph-viewport">
+        <canvas id="home-graph-canvas" class="graph-canvas" aria-label="Interactive moonkoog agent graph"></canvas>
+
+        <div class="graph-toolbar">
+          <button type="button" class="graph-tool-btn" id="hg-play">pause</button>
+          <button type="button" class="graph-tool-btn" id="hg-step">step</button>
+          <button type="button" class="graph-tool-btn" id="hg-replay">replay</button>
+          <button type="button" class="graph-tool-btn" id="hg-physics" aria-pressed="true">physics</button>
+          <button type="button" class="graph-tool-btn" id="hg-zoom-in">+</button>
+          <button type="button" class="graph-tool-btn" id="hg-zoom-out">-</button>
+          <button type="button" class="graph-tool-btn" id="hg-fit">fit</button>
+        </div>
+
+        <div class="graph-legend" aria-hidden="true">
+          <span class="legend-dot"><i style="background:#5a4bf0;"></i>agent</span>
+          <span class="legend-dot"><i style="background:#0284c7;"></i>model</span>
+          <span class="legend-dot"><i style="background:#0ca678;"></i>tools</span>
+          <span class="legend-dot"><i style="background:#db2777;"></i>state</span>
+        </div>
+
+        <div class="graph-inspector">
+          <div class="inspector-main">
+            <div class="inspector-head">
+              <span id="hg-ins-title">agent</span>
+              <span class="inspector-badge" id="hg-ins-cat">agent</span>
+            </div>
+            <p class="inspector-desc" id="hg-ins-desc">Drag any node, scroll to zoom, or click a node to inspect its role in the graph.</p>
+          </div>
+          <code class="inspector-api" id="hg-ins-api">@moonkoog.create_agent(provider, config, saver~)</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band">
+    <div class="band-head">
+      <div>
+        <span class="band-kicker">01 · Architecture</span>
+        <h2 class="band-title">One graph, <em>no second runtime.</em></h2>
+      </div>
+      <p class="band-sub">Every feature — retries, PII redaction, tool loops, planning, supervisor teams, and protocol servers — compiles onto the same checkpointed graph.</p>
+    </div>
+
+    <div class="editorial-grid">
+      <article class="principle-card featured lg-glass">
+        <div>
+          <span class="principle-num">01</span>
+          <h3>Checkpointed execution &amp; time travel</h3>
+          <p>Pass a <code>@moonstate.Saver</code> and every node boundary is persisted under a thread name. Resume after an interrupt, inspect historical snapshots, or rewind to an earlier decision and fork the run.</p>
+        </div>
+        <div class="principle-tags">
+          <span class="tag-pill">agent.state(thread)</span>
+          <span class="tag-pill">agent.rewind(thread, id)</span>
+          <span class="tag-pill">agent.continue_run(thread)</span>
+        </div>
+      </article>
+
+      <article class="principle-card lg-glass">
+        <span class="principle-num">02</span>
+        <h3>Middleware as a chain</h3>
+        <p>Wrap every model or tool call with <code>ModelRetry</code>, <code>ModelCallLimit</code>, <code>Pii</code>, and custom interceptors that receive the rest of the pipeline as a function.</p>
+      </article>
+
+      <article class="principle-card lg-glass">
+        <span class="principle-num">03</span>
+        <h3>Plans &amp; agent teams</h3>
+        <p>Plan-and-execute, goal-oriented search, handovers, swarms, and supervisors are graph strategies — so multi-agent runs checkpoint and rewind identically.</p>
+      </article>
+
+      <article class="principle-card lg-glass">
+        <span class="principle-num">04</span>
+        <h3>Typed MoonBit tools</h3>
+        <p>Declare schemas directly or derive them with <code>#tool</code> annotations; arguments arrive validated with the run context.</p>
+      </article>
+
+      <article class="principle-card lg-glass">
+        <span class="principle-num">05</span>
+        <h3>Observability by default</h3>
+        <p>Attach <code>@otel.Otel</code> to emit OpenTelemetry GenAI spans and token usage histograms directly to <code>moontel</code>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-band">
+    <div class="band-head">
+      <div>
+        <span class="band-kicker">02 · Code Specimens</span>
+        <h2 class="band-title">Concise MoonBit, <em>verified in CI.</em></h2>
+      </div>
+      <p class="band-sub">Scripted with <code>moonmuse/fake</code> so every example runs deterministically without external keys.</p>
+    </div>
+
+    <div class="specimen-deck lg-glass">
+      <div class="specimen-bar">
+        <div class="lg-segmented" role="group" aria-label="Specimen">
+          <button type="button" data-specimen="first" aria-pressed="true">01 First run</button>
+          <button type="button" data-specimen="tools" aria-pressed="false">02 Tools</button>
+          <button type="button" data-specimen="pipeline" aria-pressed="false">03 Pipeline</button>
+          <button type="button" data-specimen="teams" aria-pressed="false">04 Teams</button>
+        </div>
+        <a class="lg-btn sm" href="guide.html">Full runnable guide →</a>
+      </div>
+
+      <div class="specimen-panel" data-specimen-panel="first">
+        <div class="specimen-grid">
 <pre class="excerpt"><code>let provider = @fake.Fake::text("A state graph is a program made of nodes.")
 let agent = @moonkoog.create_agent(
   provider,
   @moonkoog.AgentConfig::new("scripted").with_instructions("Answer in one sentence."),
 )
 println(agent.run("What is a state graph?"))</code></pre>
-  <div class="out">A state graph is a program made of nodes.</div>
+          <div class="out-card">
+            <span class="out-label">Observed Output</span>
+            <div class="out">A state graph is a program made of nodes.</div>
+            <p class="band-sub">Zero boilerplate: configure instructions, pick a provider, and run or stream events.</p>
+          </div>
+        </div>
+      </div>
 
-  <h2 class="section" id="tools"><span class="at">#</span>Tools</h2>
-  <p class="lede">A tool states its schema and its body. The model asks for it by name, the run executes it, the result goes back into the conversation.</p>
+      <div class="specimen-panel" data-specimen-panel="tools" hidden>
+        <div class="specimen-grid">
 <pre class="excerpt"><code>let agent = @moonkoog.create_agent(
   provider,
   @moonkoog.AgentConfig::new("scripted").with_tools([@moonkoog.calculator()]),
 )
 println(agent.run("What is 6 times 7?"))</code></pre>
-  <div class="out">The answer is 42.<br>tool said: 42</div>
+          <div class="out-card">
+            <span class="out-label">Observed Output</span>
+            <div class="out">The answer is 42.<br>tool said: 42</div>
+            <p class="band-sub">Tool calls loop automatically until the model settles on a final answer.</p>
+          </div>
+        </div>
+      </div>
 
-  <h2 class="section" id="pipeline"><span class="at">#</span>The pipeline</h2>
-  <p class="lede">Middleware wraps the calls a run makes. This run retries a gateway error, caps how many calls it may spend, and scrubs an address before the provider sees it.</p>
+      <div class="specimen-panel" data-specimen-panel="pipeline" hidden>
+        <div class="specimen-grid">
 <pre class="excerpt"><code>let agent = @moonkoog.create_agent(
   provider,
   @moonkoog.AgentConfig::new("scripted")
@@ -88,34 +236,66 @@ println(agent.run("What is 6 times 7?"))</code></pre>
   .with_middleware(@middleware.ModelCallLimit::new(limit=3))
   .with_middleware(@middleware.Pii::standard()),
 )</code></pre>
-  <div class="out">answer: answered on the second try<br>calls made: 2<br>first message: write to [email]</div>
+          <div class="out-card">
+            <span class="out-label">Observed Output</span>
+            <div class="out">answer: answered on the second try<br>calls made: 2<br>first message: write to [email]</div>
+            <p class="band-sub">Retries, budgets, and PII scrubbing compose cleanly around every call.</p>
+          </div>
+        </div>
+      </div>
 
-  <h2 class="section" id="teams"><span class="at">#</span>Teams</h2>
-  <p class="lede">A member of a team is a nested graph over the same conversation. It hands the conversation on with a tool, and the team's router follows.</p>
+      <div class="specimen-panel" data-specimen-panel="teams" hidden>
+        <div class="specimen-grid">
 <pre class="excerpt"><code>let team = @moonkoog.create_agent(
   provider,
   @moonkoog.swarm(@moonkoog.AgentConfig::new("scripted", name="team"), [researcher, writer]),
 )
 println(team.run("write a line about graphs"))</code></pre>
-  <div class="out">team answer: The writer wrote this.<br>writer calls: 1</div>
+          <div class="out-card">
+            <span class="out-label">Observed Output</span>
+            <div class="out">team answer: The writer wrote this.<br>writer calls: 1</div>
+            <p class="band-sub">Swarms and supervisors compose agents as nodes of the exact same graph.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <h2 class="section" id="adapters"><span class="at">#</span>Adapters</h2>
-  <table>
-    <tr><th>Package</th><th>What it connects</th></tr>
-    <tr><td><code>moonkoog/mcp</code></td><td>A server's tools as this agent's tools; this agent as an MCP server.</td></tr>
-    <tr><td><code>moonkoog/a2a</code></td><td>An agent as an A2A executor; a remote agent as one tool.</td></tr>
-    <tr><td><code>moonkoog/acp</code></td><td>An agent behind ACP: events become session updates.</td></tr>
-    <tr><td><code>moonkoog/rag</code></td><td>Retrieval as a tool, and retrieval before every call.</td></tr>
-    <tr><td><code>moonkoog/skills</code></td><td>A skill listing in the instructions, a skill's body on demand.</td></tr>
-    <tr><td><code>moonkoog/serve</code></td><td>Threads and runs over the Agent Protocol.</td></tr>
-  </table>
+  <section class="section-band">
+    <div class="band-head">
+      <div>
+        <span class="band-kicker">03 · Ecosystem</span>
+        <h2 class="band-title">Adapters in <em>every direction.</em></h2>
+      </div>
+      <p class="band-sub">Expose any agent over standard agent protocols or consume remote agents and retrieval stores as native tools.</p>
+    </div>
 
-  <h2 class="section" id="next"><span class="at">#</span>Where to go next</h2>
-  <p class="lede">The <a href="tour.html">tour</a> plays a real run from this library over the graph, event by event. The <a href="guide.html">guide</a> walks from a first run to a team behind a protocol. The <a href="api.html">API reference</a> lists every public item. The <a href="https://github.com/moonbitstack/moonkoog/tree/main/src/examples">examples</a> run offline, on a scripted provider.</p>
+    <div class="table-wrap lg-glass">
+      <table class="adapters">
+        <thead>
+          <tr><th>Package</th><th>Role</th><th>Direction</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>moonkoog/mcp</code></td><td>Model Context Protocol</td><td>Serve an agent as an MCP server, or mount external MCP servers as tools.</td></tr>
+          <tr><td><code>moonkoog/a2a</code></td><td>Agent-to-Agent</td><td>Export an agent as an A2A executor, or call a remote A2A agent as a tool.</td></tr>
+          <tr><td><code>moonkoog/acp</code></td><td>Agent Client Protocol</td><td>Bridge graph events directly into ACP session updates.</td></tr>
+          <tr><td><code>moonkoog/rag</code></td><td>Vector Retrieval</td><td>Mount retrieval as an explicit tool or pre-call context middleware.</td></tr>
+          <tr><td><code>moonkoog/skills</code></td><td>Skill Documents</td><td>Index available skills in instructions and load bodies on demand.</td></tr>
+          <tr><td><code>moonkoog/serve</code></td><td>Agent Protocol HTTP</td><td>Serve threads, runs, and checkpoints over <code>moonapi</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-  <footer>moonkoog · <a href="https://github.com/moonbitstack/moonkoog">github.com/moonbitstack/moonkoog</a></footer>
-</main>
+  <footer class="site-foot lg-glass">
+    <span><strong>moonkoog</strong> · agents on the moonstate graph</span>
+    <span><a href="guide.html">Guide</a> · <a href="api.html">API</a> · <a href="tour.html">Tour</a> · <a href="https://github.com/moonbitstack/moonkoog">github.com/moonbitstack/moonkoog</a></span>
+  </footer>
 </div>
+
+<script src="glass.js"></script>
+<script src="graph.js"></script>
 <script src="site.js"></script>
+<script src="tour.js"></script>
 </body>
 </html>

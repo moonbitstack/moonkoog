@@ -5,7 +5,6 @@ import {
   "moonbitstack/moona2a/asgi",
   "moonbitstack/mooncat",
   "moonbitstack/moonmuse/fake",
-  "moonbitlang/async",
   "moonbitlang/core/env",
 }
 

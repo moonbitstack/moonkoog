@@ -10,3 +10,9 @@ import {
   "moonbitstack/moonmuse/fake",
   "moonbitlang/async",
 } for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "team_test.mbt": [ "native", "wasm", "js" ] },
+)

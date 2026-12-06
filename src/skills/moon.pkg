@@ -10,3 +10,9 @@ import {
   "moonbitstack/moonskill",
   "moonbitlang/async",
 } for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "skills_test.mbt": [ "native", "wasm", "js" ] },
+)

@@ -23,3 +23,7 @@ import {
 } for "test"
 
 warnings = "-29"
+
+options(
+  targets: { "middleware_test.mbt": [ "native", "wasm", "js" ] },
+)

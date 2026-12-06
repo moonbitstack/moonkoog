@@ -4,7 +4,6 @@ import {
   "moonbitstack/moonmuse",
   "moonbitstack/moonmuse/fake",
   "moonbitstack/moonjson",
-  "moonbitlang/async",
   "moonbitlang/core/env",
 }
 

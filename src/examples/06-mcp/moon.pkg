@@ -3,7 +3,6 @@ import {
   "moonbitstack/moonkoog/mcp",
   "moonbitstack/moonmcp/client",
   "moonbitstack/moonmuse/fake",
-  "moonbitlang/async",
 }
 
 supported_targets = "+native"

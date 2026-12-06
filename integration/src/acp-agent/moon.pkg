@@ -3,7 +3,6 @@ import {
   "moonbitstack/moonkoog/acp",
   "moonbitstack/moonacp/stdio",
   "moonbitstack/moonmuse/fake",
-  "moonbitlang/async",
 }
 
 supported_targets = "+native"
