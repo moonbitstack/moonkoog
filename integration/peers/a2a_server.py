@@ -78,17 +78,17 @@ def build(port: int) -> FastAPI:
 
 
 async def serve() -> None:
-    # The card has to carry the address the client will call, and it is built before the socket
-    # is bound, so a free port is taken first and handed to both.
-    probe = socket.socket()
-    probe.bind(("127.0.0.1", 0))
-    port = probe.getsockname()[1]
-    probe.close()
+    sock = socket.socket()
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(128)
+    sock.setblocking(False)
+    port = sock.getsockname()[1]
     print(f"port={port}", flush=True)
     server = uvicorn.Server(
         uvicorn.Config(build(port), host="127.0.0.1", port=port, log_level="warning")
     )
-    await server.serve()
+    await server.serve(sockets=[sock])
 
 
 if __name__ == "__main__":
