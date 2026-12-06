@@ -21,11 +21,11 @@ pub(all) enum MissingTools {
 /// The text a converted call becomes: the id, the tool and the arguments it was given.
 fn missing_call_text(id : String, name : String, args : Json) -> String {
   "{\"tool_call_id\":" +
-  Json::string(id).stringify() +
+  @moonjson.dumps(Json::string(id)) +
   ",\"tool_name\":" +
-  Json::string(name).stringify() +
+  @moonjson.dumps(Json::string(name)) +
   ",\"tool_args\":" +
-  args.stringify() +
+  @moonjson.dumps(args) +
   "}"
 }
 
@@ -34,12 +34,16 @@ fn missing_call_text(id : String, name : String, args : Json) -> String {
 /// looked up from the call it answers; when the conversation has no such call the field is left
 /// out rather than filled with a guess.
 fn missing_result_text(id : String, name : String?, content : String) -> String {
-  let head = "{\"tool_call_id\":" + Json::string(id).stringify()
+  let head = "{\"tool_call_id\":" + @moonjson.dumps(Json::string(id))
   let body = match name {
-    Some(name) => ",\"tool_name\":" + Json::string(name).stringify()
+    Some(name) => ",\"tool_name\":" + @moonjson.dumps(Json::string(name))
     None => ""
   }
-  head + body + ",\"tool_result\":" + Json::string(content).stringify() + "}"
+  head +
+  body +
+  ",\"tool_result\":" +
+  @moonjson.dumps(Json::string(content)) +
+  "}"
 }
 
 ///|

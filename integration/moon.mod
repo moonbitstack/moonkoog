@@ -6,9 +6,9 @@ version = "0.0.1"
 // `.moonignore` keeps this directory out of the package, and the workspace members below are
 // what let them build against the working tree instead of a release.
 import {
-  "moonbitstack/moonkoog@0.7.1",
-  "moonbitstack/moonmcp@0.2.3",
-  "moonbitstack/moonmuse@0.2.2",
+  "moonbitstack/moonkoog@0.7.2",
+  "moonbitstack/moonmcp@0.2.4",
+  "moonbitstack/moonmuse@0.3.0",
   "moonbitstack/moonstate@0.2.3",
   "moonbitstack/moona2a@0.2.2",
   "moonbitstack/moonacp@0.2.3",
