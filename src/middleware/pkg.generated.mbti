@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/json",
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonmuse",
+  "moonbitstack/moonnet/vfs",
 }
 
 // Values
@@ -30,9 +31,38 @@ pub fn todos(@agent.AgentState) -> Array[@json.Json]
 
 pub fn tool_count(@agent.AgentState, String) -> Int32
 
+pub let workspace_read_tool : String
+
+pub let workspace_write_tool : String
+
 // Errors
 
 // Types and methods
+pub(all) struct Budget {
+  max_model_calls : Int32?
+  max_tool_calls : Int32?
+  max_chars : Int32?
+}
+pub fn Budget::new(max_model_calls? : Int32, max_tool_calls? : Int32, max_chars? : Int32) -> Self
+
+pub struct BudgetMeter {
+  budget : Budget
+  mut model_calls : Int32
+  mut tool_calls : Int32
+  mut chars : Int32
+}
+pub async fn BudgetMeter::after_agent(Self, @agent.RunContext, @agent.AgentState) -> Array[@agent.Update]
+pub async fn BudgetMeter::before_agent(Self, @agent.RunContext) -> Array[@agent.Update]
+pub fn BudgetMeter::install(Self, @agent.Tools) -> Unit
+pub fn BudgetMeter::name(Self) -> String
+pub fn BudgetMeter::new(Budget) -> Self
+pub fn BudgetMeter::spent_chars(Self) -> Int32
+pub fn BudgetMeter::spent_model_calls(Self) -> Int32
+pub fn BudgetMeter::spent_tool_calls(Self) -> Int32
+pub async fn BudgetMeter::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
+pub async fn BudgetMeter::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
+pub impl @agent.Middleware for BudgetMeter
+
 pub struct ContextEditing {
   strategy : EditingStrategy
 }
@@ -44,6 +74,24 @@ pub fn ContextEditing::new(EditingStrategy) -> Self
 pub async fn ContextEditing::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
 pub async fn ContextEditing::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
 pub impl @agent.Middleware for ContextEditing
+
+pub struct ContextWorkspace {
+  fs : &@vfs.Fs
+  mode : HarnessMode
+  offload_threshold : Int32
+  mut offload_seq : Int32
+  offload_paths : Array[String]
+}
+pub async fn ContextWorkspace::after_agent(Self, @agent.RunContext, @agent.AgentState) -> Array[@agent.Update]
+pub async fn ContextWorkspace::before_agent(Self, @agent.RunContext) -> Array[@agent.Update]
+pub fn ContextWorkspace::fs(Self) -> &@vfs.Fs
+pub fn ContextWorkspace::install(Self, @agent.Tools) -> Unit
+pub fn ContextWorkspace::name(Self) -> String
+pub fn ContextWorkspace::new(fs? : &@vfs.Fs, mode? : HarnessMode, offload_threshold? : Int32) -> Self
+pub fn ContextWorkspace::offloaded(Self) -> Array[String]
+pub async fn ContextWorkspace::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
+pub async fn ContextWorkspace::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
+pub impl @agent.Middleware for ContextWorkspace
 
 pub(all) enum EditingStrategy {
   ClearToolResults(keep~ : Int32)
@@ -60,15 +108,24 @@ pub struct FileSearch {
   root : String
   limit : Int32
   read_limit : Int32
+  fs : &@vfs.Fs?
 }
 pub async fn FileSearch::after_agent(Self, @agent.RunContext, @agent.AgentState) -> Array[@agent.Update]
 pub async fn FileSearch::before_agent(Self, @agent.RunContext) -> Array[@agent.Update]
 pub fn FileSearch::install(Self, @agent.Tools) -> Unit
 pub fn FileSearch::name(Self) -> String
 pub fn FileSearch::new(String, limit? : Int32, read_limit? : Int32) -> Self
+pub fn FileSearch::with_fs(&@vfs.Fs, root? : String, limit? : Int32, read_limit? : Int32) -> Self
 pub async fn FileSearch::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
 pub async fn FileSearch::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
 pub impl @agent.Middleware for FileSearch
+
+#derive(Eq)
+pub(all) enum HarnessMode {
+  Minimal
+  Guided
+  Deep
+}
 
 pub struct HumanInTheLoop {
   tools : Array[String]

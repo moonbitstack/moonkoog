@@ -67,7 +67,7 @@
     { id: "mcp", label: "mcp", short: "MC", sub: "protocol", category: "protocol", anchorX: 210, anchorY: -108, role: "Expose an agent as an MCP server or consume remote MCP tools.", api: "moonkoog/mcp" },
     { id: "a2a", label: "a2a", short: "A2", sub: "protocol", category: "protocol", anchorX: 225, anchorY: -36, role: "Agent-to-Agent executor and remote agent tool bridge.", api: "moonkoog/a2a" },
     { id: "acp", label: "acp", short: "AC", sub: "protocol", category: "protocol", anchorX: 225, anchorY: 36, role: "Agent Client Protocol adapter streaming session updates.", api: "moonkoog/acp" },
-    { id: "serve", label: "serve", short: "SV", sub: "HTTP", category: "protocol", anchorX: 210, anchorY: 108, role: "Agent Protocol threads and runs served over moonapi.", api: "moonkoog/serve" },
+    { id: "serve", label: "serve", short: "SV", sub: "ASGI+SSE", category: "protocol", anchorX: 210, anchorY: 108, role: "Agent Protocol threads and runs served as a pure moonasgi.AsgiApp with moonhttp/sse.", api: "moonkoog/serve" },
     { id: "rag", label: "rag", short: "RG", sub: "retrieval", category: "tools", anchorX: 65, anchorY: 122, role: "Retrieval as a tool or pre-call context middleware.", api: "moonkoog/rag" },
     { id: "otel", label: "otel", short: "OT", sub: "GenAI spans", category: "middleware", anchorX: 65, anchorY: -122, role: "OpenTelemetry GenAI spans and token metrics via moontel.", api: "moonkoog/otel" },
   ];

@@ -1,0 +1,64 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonkoog/actor"
+
+import {
+  "moonbitlang/core/json",
+  "moonbitstack/moona2a",
+  "moonbitstack/moonkoog/agent",
+}
+
+// Values
+pub fn from_a2a_message(Topic, String, @moona2a.Message, reply_to? : String) -> Envelope
+
+pub fn to_a2a_message(Envelope) -> @moona2a.Message
+
+// Errors
+pub(all) suberror ActorError {
+  Transport(String)
+  HandlerFailed(topic~ : String, reason~ : String)
+}
+
+// Types and methods
+pub struct ActorRuntime {
+  transport : &ActorTransport
+  mut seq : Int32
+}
+pub fn ActorRuntime::new(transport? : &ActorTransport) -> Self
+pub async fn ActorRuntime::publish(Self, Topic, String, @json.Json, reply_to? : String) -> Unit raise ActorError
+pub fn ActorRuntime::register_agent(Self, Topic, @agent.Agent) -> Unit
+pub fn ActorRuntime::subscribe(Self, Topic, async (Envelope) -> Unit raise ActorError) -> Unit
+
+pub(all) struct Envelope {
+  id : String
+  topic : String
+  sender : String
+  payload : @json.Json
+  reply_to : String?
+}
+pub fn Envelope::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Envelope::new(String, String, String, @json.Json, reply_to? : String) -> Self
+pub fn Envelope::to_json(Self) -> @json.Json
+pub impl @json.FromJson for Envelope
+pub impl @json.ToJson for Envelope
+
+pub struct LocalTransport {
+  subscribers : Map[String, Array[async (Envelope) -> Unit raise ActorError]]
+}
+pub fn LocalTransport::new() -> Self
+pub async fn LocalTransport::publish(Self, Envelope) -> Unit raise ActorError
+pub fn LocalTransport::subscribe(Self, String, async (Envelope) -> Unit raise ActorError) -> Unit
+pub impl ActorTransport for LocalTransport
+
+#derive(Eq)
+pub(all) struct Topic {
+  name : String
+}
+pub fn Topic::new(String) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait ActorTransport {
+  async fn publish(Self, Envelope) -> Unit raise ActorError
+  fn subscribe(Self, String, async (Envelope) -> Unit raise ActorError) -> Unit
+}

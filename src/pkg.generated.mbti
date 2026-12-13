@@ -58,7 +58,13 @@ pub using @agent {type AgentError}
 
 pub using @agent {type AgentState}
 
+pub using @middleware {type Budget}
+
+pub using @middleware {type BudgetMeter}
+
 pub using @middleware {type ContextEditing}
+
+pub using @middleware {type ContextWorkspace}
 
 pub using @middleware {type EditingStrategy}
 
@@ -71,6 +77,8 @@ pub using @middleware {type FileSearch}
 pub using @plan {type GoapAction}
 
 pub using @plan {type GoapGoal}
+
+pub using @middleware {type HarnessMode}
 
 pub using @middleware {type HumanInTheLoop}
 

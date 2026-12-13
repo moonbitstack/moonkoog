@@ -36,9 +36,13 @@ pub using @agent {
 ///|
 /// The built-in middleware. Each one is a type here and a value with `new` on it.
 pub using @middleware {
+  type Budget,
+  type BudgetMeter,
   type ContextEditing,
+  type ContextWorkspace,
   type EditingStrategy,
   type FileSearch,
+  type HarnessMode,
   type HumanInTheLoop,
   type ModelCallLimit,
   type ModelFallback,

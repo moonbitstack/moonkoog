@@ -9,6 +9,7 @@ pub struct FileSearch {
   root : String
   limit : Int32
   read_limit : Int32
+  fs : &@vfs.Fs?
 }
 
 ///|
@@ -19,7 +20,18 @@ pub fn FileSearch::new(
   limit~ : Int32 = 100,
   read_limit~ : Int32 = 20_000,
 ) -> FileSearch {
-  { root, limit, read_limit, }
+  { root, limit, read_limit, fs: None, }
+}
+
+///|
+/// A search backed by a virtual or host-abstracted `moonnet/vfs.Fs`, portable across all targets.
+pub fn FileSearch::with_fs(
+  fs : &@vfs.Fs,
+  root~ : String = ".",
+  limit~ : Int32 = 100,
+  read_limit~ : Int32 = 20_000,
+) -> FileSearch {
+  { root, limit, read_limit, fs: Some(fs), }
 }
 
 ///|
@@ -73,7 +85,13 @@ pub impl @agent.Middleware for FileSearch with fn install(self, tools) {
         guard !escapes(pattern) else {
           return "error: the pattern must stay inside the working directory"
         }
-        let hits = os_glob(pattern, self.root)
+        let hits = match self.fs {
+          Some(fs) =>
+            @vfs.glob(fs, self.root, pattern) catch {
+              error => return "error: " + describe_vfs(error)
+            }
+          None => os_glob(pattern, self.root)
+        }
         guard hits.length() > 0 else { return "no file matches " + pattern }
         let listed = StringBuilder()
         let mut shown = 0
@@ -113,7 +131,15 @@ pub impl @agent.Middleware for FileSearch with fn install(self, tools) {
         guard !escapes(path) else {
           return "error: the path must stay inside the working directory"
         }
-        os_read(self.root + "/" + path, self.read_limit)
+        let full_path = if self.root == "." {
+          path
+        } else {
+          self.root + "/" + path
+        }
+        match self.fs {
+          Some(fs) => vfs_read(fs, full_path, self.read_limit)
+          None => os_read(self.root + "/" + path, self.read_limit)
+        }
       },
     ),
   )
@@ -151,6 +177,25 @@ pub impl @agent.Middleware for FileSearch with fn after_agent(
   _state,
 ) {
   []
+}
+
+///|
+/// Read a file from a `moonnet/vfs.Fs`, truncated at `limit` characters.
+fn vfs_read(fs : &@vfs.Fs, path : String, limit : Int32) -> String {
+  let data = fs.read(path) catch {
+    error => return "error: " + describe_vfs(error)
+  }
+  let text = @utf8.decode(data) catch {
+    _ => return "error: the file is not valid UTF-8"
+  }
+  if text.length() > limit {
+    text[:limit].to_owned() +
+    "\n[truncated at " +
+    limit.to_string() +
+    " characters]"
+  } else {
+    text
+  }
 }
 
 ///|

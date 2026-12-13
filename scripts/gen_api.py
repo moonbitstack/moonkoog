@@ -29,6 +29,7 @@ ORDER = [
     "middleware",
     "plan",
     "multi",
+    "actor",
     "otel",
     "tools",
     "mcp",
@@ -45,6 +46,7 @@ PACKAGE_TITLES = {
     "middleware": "Middleware",
     "plan": "Planning",
     "multi": "Teams",
+    "actor": "Actors",
     "otel": "Observability",
     "tools": "Tools",
     "mcp": "MCP",
@@ -61,6 +63,7 @@ PACKAGE_NOTES = {
     "middleware": "The built-in pipeline. Each one wraps the model call, the tool call, or both.",
     "plan": "Goal-oriented search over world states, and the plan-and-execute strategy.",
     "multi": "Agents as nodes of one graph: handovers, a swarm that follows them, and a supervisor that chooses.",
+    "actor": "Topic-based async actor runtime with pluggable transport and moona2a envelope bridging.",
     "otel": "A run as GenAI spans.",
     "tools": "The tools this module ships.",
     "mcp": "An agent as an MCP server, and another server's tools as this agent's tools.",
@@ -68,7 +71,7 @@ PACKAGE_NOTES = {
     "acp": "An agent behind ACP.",
     "rag": "Retrieval as a tool, and retrieval as middleware.",
     "skills": "Progressive loading of skill documents.",
-    "serve": "The Agent Protocol's threads and runs over moonapi.",
+    "serve": "The Agent Protocol's threads and runs as a pure moonasgi.AsgiApp with moonhttp/sse streaming.",
 }
 
 

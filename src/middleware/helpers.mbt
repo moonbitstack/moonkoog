@@ -72,3 +72,16 @@ fn describe_call(call : @agent.ToolCall) -> String {
     _ => "?"
   }
 }
+
+///|
+/// Format a `moonnet/vfs.Refused` error as human-readable text.
+fn describe_vfs(error : @vfs.Refused) -> String {
+  match error {
+    NotFound(path~) => "not found: " + path
+    AlreadyExists(path~) => "already exists: " + path
+    NotADir(path~) => "not a directory: " + path
+    IsADir(path~) => "is a directory: " + path
+    Permission(path~) => "permission denied: " + path
+    Io(msg) => msg
+  }
+}

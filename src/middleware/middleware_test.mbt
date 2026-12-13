@@ -372,3 +372,79 @@ async test "file_search: a file under the root is found, a climb out is refused"
   assert_eq(results.length(), 1)
   assert_eq(results[0].contains("must stay inside"), true)
 }
+
+///|
+async test "file_search: with_fs reads and globs from moonnet/vfs MemFs" {
+  let fs = @vfs.MemFs::new()
+  fs.mkdir("/src")
+  fs.write("/src/main.mbt", b"fn main { () }")
+  fs.write("/src/notes.txt", b"hello")
+  let provider = @fake.Fake::new([
+    calls(
+      "search_files",
+      Json::object(Map([("pattern", Json::string("*.mbt"))])),
+    ),
+    calls("read_file", Json::object(Map([("path", Json::string("main.mbt"))]))),
+    says("found"),
+  ])
+  let agent = agent_with(
+    provider,
+    @middleware.FileSearch::with_fs(fs, root="/src"),
+  )
+  assert_eq(agent.run("inspect"), "found")
+  let results = tool_results(provider)
+  assert_eq(results.length(), 2)
+  assert_eq(results[0].contains("main.mbt"), true)
+  assert_eq(results[1], "fn main { () }")
+}
+
+///|
+async test "budget_meter: halts when max_model_calls or max_chars is exceeded" {
+  let meter = @middleware.BudgetMeter::new(
+    @middleware.Budget::new(max_model_calls=1, max_chars=1000),
+  )
+  let provider = @fake.Fake::new([
+    calls("echo", Json::object(Map([("text", Json::string("hi"))]))),
+    says("second"),
+  ])
+  let agent = agent_with(provider, meter, tools=[echo_tool(Ref(0))])
+  let answer = agent.run("go")
+  assert_eq(answer.contains("budget exceeded"), true)
+  assert_eq(meter.spent_model_calls(), 1)
+  assert_eq(meter.spent_tool_calls(), 1)
+  assert_eq(meter.spent_chars() > 0, true)
+}
+
+///|
+async test "context_workspace: offloads large tool output in Guided mode and supports scratchpad" {
+  let ws = @middleware.ContextWorkspace::new(
+    mode=@middleware.HarnessMode::Guided,
+    offload_threshold=28,
+  )
+  let big = "0123456789abcdef0123456789abcdef"
+  let provider = @fake.Fake::new([
+    calls("echo", Json::object(Map([("text", Json::string(big))]))),
+    calls(
+      "workspace_write",
+      Json::object(
+        Map([
+          ("path", Json::string("/note.txt")),
+          ("content", Json::string("saved")),
+        ]),
+      ),
+    ),
+    calls(
+      "workspace_read",
+      Json::object(Map([("path", Json::string("/note.txt"))])),
+    ),
+    says("done"),
+  ])
+  let agent = agent_with(provider, ws, tools=[echo_tool(Ref(0))])
+  assert_eq(agent.run("work"), "done")
+  assert_eq(ws.offloaded().length(), 1)
+  let path = ws.offloaded()[0]
+  assert_eq(ws.fs().exists(path), true)
+  let results = tool_results(provider)
+  assert_eq(results.length(), 3)
+  assert_eq(results[2], "saved")
+}

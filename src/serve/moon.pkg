@@ -1,16 +1,24 @@
 import {
   "moonbitstack/moonkoog/agent",
-  "moonbitstack/moonapi",
-  "moonbitstack/moonapi/status",
+  "moonbitstack/moonasgi",
+  "moonbitstack/moonasgi/http" @asgi_http,
+  "moonbitstack/moonasgi/spec",
+  "moonbitstack/moonasgi/sse" @asgi_sse,
+  "moonbitstack/moonhttp/sse" @http_sse,
+  "moonbitstack/moonjson",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
 
 import {
   "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonasgi",
+  "moonbitstack/moonasgi/spec",
   "moonbitstack/moonmuse/fake",
   "moonbitstack/moonstate",
   "moonbitlang/async",
+  "moonbitlang/core/encoding/utf8",
 } for "test"
 
 warnings = "-unused_package"

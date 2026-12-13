@@ -12,25 +12,24 @@ async fn pause(ms : Int32) -> Unit {
 }
 
 ///|
-/// The delay before attempt `attempt`, counting from one: the base, multiplied by the factor once
-/// per attempt already made, capped so a long streak does not wait for hours.
+/// The delay before attempt `attempt`, counting from one, backed by `moonward.Backoff`.
 fn delay_for(
   base_ms : Int32,
   factor : Double,
   attempt : Int32,
   cap_ms : Int32,
 ) -> Int32 {
-  let mut value = base_ms.to_double()
-  let mut index = 1
-  while index < attempt {
-    value = value * factor
-    index = index + 1
+  if base_ms <= 0 || cap_ms <= 0 || attempt <= 0 {
+    return 0
   }
-  if value > cap_ms.to_double() {
-    cap_ms
-  } else {
-    value.to_int()
-  }
+  let policy = @moonward.Backoff::new(
+    base=@moondate.Span::new(millis=base_ms.to_int64()),
+    factor~,
+    cap=@moondate.Span::new(millis=cap_ms.to_int64()),
+    jitter=@moonward.Jitter::Rigid,
+  )
+  let span = policy.delay(attempt)
+  (span.total_seconds() * 1000.0).to_int()
 }
 
 ///|

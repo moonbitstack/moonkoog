@@ -120,7 +120,7 @@ moonmcp's `#mcp.tool`, so a function described to a model and to an MCP client i
 same way. Wire it into the build once. In `moon.mod`:
 
 ```
-rule(name: "tool", command: "moonx moonbitstack/moonkoog/cmd/tool@0.7.3 -C \"$mod_dir\" \"$input\" -o \"$output\"")
+rule(name: "tool", command: "moonx moonbitstack/moonkoog/cmd/tool@0.7.4 -C \"$mod_dir\" \"$input\" -o \"$output\"")
 ```
 
 and in the `moon.pkg` of the package holding the functions:
@@ -222,7 +222,8 @@ client, as an A2A server and client, and on ACP over stdio.
 | `moonkoog/acp` | An agent behind ACP: events become `session/update`, a stop becomes a refusal. |
 | `moonkoog/rag` | Retrieval as a tool, and retrieval before every call. |
 | `moonkoog/skills` | A skill listing in the instructions, a skill's body loaded on demand. |
-| `moonkoog/serve` | The Agent Protocol's threads and runs, with routes for `moonapi`. |
+| `moonkoog/serve` | The Agent Protocol's threads and runs as a `moonasgi.AsgiApp` with `moonhttp/sse` streaming. |
+| `moonkoog/actor` | Async pub/sub `ActorRuntime` over pluggable `ActorTransport`, with `moona2a` message bridging. |
 
 ## Observability
 

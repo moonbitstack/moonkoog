@@ -1,0 +1,20 @@
+import {
+  "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonstate",
+  "moonbitstack/moona2a",
+  "moonbitlang/core/json",
+}
+
+import {
+  "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonmuse/fake",
+  "moonbitstack/moonstate",
+  "moonbitstack/moona2a",
+  "moonbitlang/async",
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "actor_test.mbt": [ "native", "wasm", "js" ] },
+)

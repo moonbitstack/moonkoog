@@ -148,71 +148,172 @@ pub impl @json.ToJson for Run with fn to_json(self : Run) -> Json {
 }
 
 ///|
-/// The routes an Agent Protocol client expects: create a thread, read it, run on it, read the
-/// run.
-///
-/// The handlers are the protocol; serving them is `moonapi`'s job, and which server it is —
-/// moonapi's own, mooncat, a cloud runtime — is a deployment decision this package does not
-/// make.
-pub fn app(server : Server) -> @moonapi.App {
-  let app = @moonapi.App::new()
-  app.post("/threads", fn(context) {
-    let metadata = context.body_json().unwrap_or(Json::null())
-    @status.json(200, server.create_thread(metadata).to_json())
-  })
-  app.get("/threads/{thread_id}", fn(context) {
-    let id = context.param("thread_id").unwrap_or("")
-    match server.thread(id) {
-      Some(thread) => @status.json(200, thread.to_json())
-      None =>
-        @status.json(
-          404,
-          Json::object(Map([("error", Json::string("no such thread"))])),
-        )
-    }
-  })
-  app.post("/threads/{thread_id}/runs", async fn(context) {
-    let id = context.param("thread_id").unwrap_or("")
-    let input = match context.body_json() {
-      Some(body) =>
-        match body {
-          Object(fields) =>
-            match fields.get("input") {
-              Some(String(input)) => input
-              _ => ""
-            }
-          _ => ""
+/// Send one JSON response over ASGI.
+async fn send_json(send : @moonasgi.Send, status : Int32, body : Json) -> Unit {
+  for event in @asgi_http.Response::json(status~, body).events() {
+    send(event)
+  }
+}
+
+///|
+/// Send an error JSON document.
+async fn send_error(
+  send : @moonasgi.Send,
+  status : Int32,
+  message : String,
+) -> Unit {
+  send_json(send, status, Json::object(Map([("error", Json::string(message))])))
+}
+
+///|
+/// Collect the HTTP request body from ASGI `receive` events.
+async fn read_body(receive : @moonasgi.Receive) -> Bytes {
+  let bytes : Array[Byte] = []
+  while true {
+    match receive() {
+      @spec.Event::HttpRequest(body~, more_body~) => {
+        for b in body {
+          bytes.push(b)
         }
-      None => ""
+        if !more_body {
+          break
+        }
+      }
+      @spec.Event::HttpDisconnect => break
+      _ => break
     }
-    if input == "" {
-      return @status.json(
-        400,
-        Json::object(Map([("error", Json::string("no input was given"))])),
-      )
+  }
+  Bytes::from_array(bytes)
+}
+
+///|
+/// Decode the request body as JSON, falling back to `None` on invalid UTF-8 or malformed JSON.
+fn parse_json_body(raw : Bytes) -> Json? {
+  if raw.length() == 0 {
+    return None
+  }
+  let text = @utf8.decode(raw) catch { _ => return None }
+  let parsed = @json.parse(text) catch { _ => return None }
+  Some(parsed)
+}
+
+///|
+/// Extract the `input` string field from a run request JSON payload.
+fn extract_input(body : Json?) -> String {
+  match body {
+    Some(Object(fields)) =>
+      match fields.get("input") {
+        Some(String(input)) => input
+        _ => ""
+      }
+    _ => ""
+  }
+}
+
+///|
+/// Split a request path into non-empty segments.
+fn path_segments(path : String) -> Array[String] {
+  let out : Array[String] = []
+  for part in path.split("/") {
+    let s = part.to_owned()
+    if s != "" {
+      out.push(s)
     }
-    let ran = Ok(server.create_run(id, input)) catch { error => Err(error) }
-    match ran {
-      Ok(run) => @status.json(200, run.to_json())
-      Err(@agent.Refused(reason~)) =>
-        @status.json(404, Json::object(Map([("error", Json::string(reason))])))
-      Err(error) =>
-        @status.json(
-          500,
-          Json::object(Map([("error", Json::string(@agent.describe(error)))])),
-        )
+  }
+  out
+}
+
+///|
+/// The routes an Agent Protocol client expects: create a thread, read it, run on it (blocking
+/// or streaming over SSE), and read the run.
+///
+/// The adapter exports a pure `moonasgi.AsgiApp`, so any ASGI server (`mooncat`, `moonapi`, or a
+/// custom host) can mount it directly without pulling in `moonapi`.
+pub fn app(server : Server) -> @moonasgi.AsgiApp {
+  async fn(scope, receive, send) {
+    let http = match scope {
+      @spec.Scope::Http(http) => http
+      _ => return
     }
-  })
-  app.get("/threads/{thread_id}/runs/{run_id}", fn(context) {
-    let id = context.param("run_id").unwrap_or("")
-    match server.run(id) {
-      Some(run) => @status.json(200, run.to_json())
-      None =>
-        @status.json(
-          404,
-          Json::object(Map([("error", Json::string("no such run"))])),
-        )
+    let raw = read_body(receive)
+    let segments = path_segments(http.path)
+    match (http.http_method, segments) {
+      ("POST", ["threads"]) => {
+        let metadata = parse_json_body(raw).unwrap_or(Json::null())
+        send_json(send, 200, server.create_thread(metadata).to_json())
+      }
+      ("GET", ["threads", thread_id]) =>
+        match server.thread(thread_id) {
+          Some(thread) => send_json(send, 200, thread.to_json())
+          None => send_error(send, 404, "no such thread")
+        }
+      ("POST", ["threads", thread_id, "runs"]) => {
+        let input = extract_input(parse_json_body(raw))
+        if input == "" {
+          return send_error(send, 400, "no input was given")
+        }
+        let ran = Ok(server.create_run(thread_id, input)) catch {
+          error => Err(error)
+        }
+        match ran {
+          Ok(run) => send_json(send, 200, run.to_json())
+          Err(@agent.Refused(reason~)) => send_error(send, 404, reason)
+          Err(error) => send_error(send, 500, @agent.describe(error))
+        }
+      }
+      ("POST", ["threads", thread_id, "runs", "stream"]) => {
+        let input = extract_input(parse_json_body(raw))
+        if input == "" {
+          return send_error(send, 400, "no input was given")
+        }
+        @asgi_sse.start(send)
+        let ran = Ok(server.create_run(thread_id, input)) catch {
+          error => Err(error)
+        }
+        match ran {
+          Ok(run) =>
+            @asgi_sse.push(
+              send,
+              @http_sse.Event::new(
+                data=@moonjson.dumps(run.to_json()),
+                kind="run",
+                id=run.run_id,
+              ),
+              more_body=false,
+            )
+          Err(@agent.Refused(reason~)) =>
+            @asgi_sse.push(
+              send,
+              @http_sse.Event::new(
+                data=@moonjson.dumps(
+                  Json::object(Map([("error", Json::string(reason))])),
+                ),
+                kind="error",
+              ),
+              more_body=false,
+            )
+          Err(error) =>
+            @asgi_sse.push(
+              send,
+              @http_sse.Event::new(
+                data=@moonjson.dumps(
+                  Json::object(
+                    Map([("error", Json::string(@agent.describe(error)))]),
+                  ),
+                ),
+                kind="error",
+              ),
+              more_body=false,
+            )
+        }
+        @asgi_sse.finish(send)
+      }
+      ("GET", ["threads", _thread_id, "runs", run_id]) =>
+        match server.run(run_id) {
+          Some(run) => send_json(send, 200, run.to_json())
+          None => send_error(send, 404, "no such run")
+        }
+      _ => send_error(send, 404, "not found")
     }
-  })
-  app
+  }
 }

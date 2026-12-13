@@ -3,12 +3,12 @@ package "moonbitstack/moonkoog/serve"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moonapi",
+  "moonbitstack/moonasgi/spec",
   "moonbitstack/moonkoog/agent",
 }
 
 // Values
-pub fn app(Server) -> @moonapi.App
+pub fn app(Server) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 // Errors
 

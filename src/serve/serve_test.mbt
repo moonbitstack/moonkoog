@@ -89,3 +89,82 @@ test "serve: the thread and run documents name their object" {
   }
   assert_eq(run.to_json() is Object(_), true)
 }
+
+///|
+async fn dispatch_asgi(
+  app : @moonasgi.AsgiApp,
+  http_method : String,
+  path : String,
+  body : Bytes,
+) -> Array[@spec.Event] {
+  let scope = @spec.Scope::Http(@spec.HttpScope::new(http_method~, path~))
+  let sent : Ref[Bool] = Ref(false)
+  let out : Array[@spec.Event] = []
+  let receive : @moonasgi.Receive = fn() {
+    if sent.val {
+      @spec.Event::HttpDisconnect
+    } else {
+      sent.val = true
+      @spec.Event::HttpRequest(body~, more_body=false)
+    }
+  }
+  let send : @moonasgi.Send = fn(ev) { out.push(ev) }
+  app(scope, receive, send)
+  out
+}
+
+///|
+async test "serve: ASGI app handles threads, runs, SSE stream, and errors" {
+  let srv = server()
+  let app = @serve.app(srv)
+
+  let created = dispatch_asgi(app, "POST", "/threads", b"{\"user\":\"leo\"}")
+  guard created[0] is @spec.Event::HttpResponseStart(status=200, ..) else {
+    fail("expected 200 on POST /threads")
+  }
+  let fetched = dispatch_asgi(app, "GET", "/threads/thread-1", b"")
+  guard fetched[0] is @spec.Event::HttpResponseStart(status=200, ..) else {
+    fail("expected 200 on GET /threads/thread-1")
+  }
+  let missing_input = dispatch_asgi(
+    app, "POST", "/threads/thread-1/runs", b"{}",
+  )
+  guard missing_input[0] is @spec.Event::HttpResponseStart(status=400, ..) else {
+    fail("expected 400 on empty input")
+  }
+  let ran = dispatch_asgi(
+    app, "POST", "/threads/thread-1/runs", b"{\"input\":\"hello\"}",
+  )
+  guard ran[0] is @spec.Event::HttpResponseStart(status=200, ..) else {
+    fail("expected 200 on POST /threads/thread-1/runs")
+  }
+  let streamed = dispatch_asgi(
+    app, "POST", "/threads/thread-1/runs/stream", b"{\"input\":\"hi\"}",
+  )
+  guard streamed[0] is @spec.Event::HttpResponseStart(status=200, headers~, ..) else {
+    fail("expected 200 on SSE stream")
+  }
+  let mut has_sse = false
+  for pair in headers {
+    if pair.0.to_lower() == "content-type" &&
+      pair.1.contains("text/event-stream") {
+      has_sse = true
+    }
+  }
+  assert_eq(has_sse, true)
+  guard streamed[1] is @spec.Event::HttpResponseBody(body~, ..) else {
+    fail("expected SSE body event")
+  }
+  let frame = @utf8.decode(body) catch { _ => "" }
+  assert_eq(frame.contains("event: run"), true)
+  assert_eq(frame.contains("\"status\":\"completed\""), true)
+
+  let read_run = dispatch_asgi(app, "GET", "/threads/thread-1/runs/run-2", b"")
+  guard read_run[0] is @spec.Event::HttpResponseStart(status=200, ..) else {
+    fail("expected 200 on GET /threads/thread-1/runs/run-1")
+  }
+  let not_found = dispatch_asgi(app, "GET", "/threads/missing", b"")
+  guard not_found[0] is @spec.Event::HttpResponseStart(status=404, ..) else {
+    fail("expected 404 on missing thread")
+  }
+}
