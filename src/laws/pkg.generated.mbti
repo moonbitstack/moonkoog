@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonkoog/laws"
+
+// Values
+pub fn cap_backoff_ms(Int32, Int32) -> Int32
+
+pub fn clamp_budget_remaining(Int32, Int32) -> Int32
+
+pub fn clamp_turn_limit(Int32, Int32) -> Int32
+
+pub fn mailbox_pending_bounded(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
