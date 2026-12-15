@@ -100,6 +100,32 @@ async test "compose agents" {
 }
 ```
 
+## Compose agents with `@moondi`
+
+Assemble an `Agent` from typed `@moondi` modules (`agent_module`, `tool_module`,
+`middleware_module`, `memory_module`, and `resolve_agent`) using `provider_key`,
+`config_key`, `tools_key`, `middleware_key`, `saver_key`, `store_key`,
+`executor_key`, and `agent_key`:
+
+```mbt
+async test "di assembly" {
+  let base = @moondi.Module::new()
+    .provide(@moonkoog.provider_key, _ => @fake.Fake::text("ok") as &@moonmuse.Provider)
+    .provide(@moonkoog.config_key, _ => @moonkoog.AgentConfig::new("my-model", name="di"))
+  let container = @moondi.Container::of([
+    base,
+    @moonkoog.tool_module(@moonkoog.calculator()),
+    @moonkoog.middleware_module(@middleware.ModelCallLimit::new(limit=3) as &@moonkoog.Middleware),
+    @moonkoog.memory_module(saver=@moonstate.MemorySaver::new() as &@moonstate.Saver),
+    @moonkoog.agent_module(),
+  ])
+  let scope = container.open_scope()
+  let agent = scope.get(@moonkoog.agent_key)
+  assert_eq(agent.run("hi", thread="t-di"), "ok")
+  scope.close()
+}
+```
+
 ## Serve an agent
 
 `moonkoog/mcp` exposes the agent as one `chat` tool on an MCP server, and turns a server's tools

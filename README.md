@@ -131,7 +131,11 @@ formatter(ignore: [ "tools.g.mbt" ])
 ```
 
 The state of a custom graph is annotated the same way, with moonstate's `#state.patch`.
-`src/examples/07-annotated-tools` runs two annotated tools through a scripted model.
+`src/examples/07-annotated-tools` runs two annotated tools through a scripted model, and
+`src/examples/08-di-assembly` assembles an agent from typed `@moondi` modules
+(`agent_module`, `tool_module`, `middleware_module`, `memory_module`, `resolve_agent`,
+and `provider_key` / `config_key` / `tools_key` / `middleware_key` / `saver_key` /
+`store_key` / `executor_key` / `agent_key`).
 
 ## Middleware
 

@@ -1,0 +1,12 @@
+import {
+  "moonbitstack/moonkoog",
+  "moonbitstack/moonkoog/middleware",
+  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/fake",
+  "moonbitstack/moonstate",
+  "moonbitstack/moondi",
+}
+
+supported_targets = "+native"
+
+pkgtype(kind: "executable")

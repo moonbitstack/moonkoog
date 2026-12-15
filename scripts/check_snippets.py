@@ -47,6 +47,7 @@ PACKAGES = {
     "moonstate": "moonbitstack/moonstate",
     "trace": "moonbitstack/moontel/trace",
     "client": "moonbitstack/moonmcp/client",
+    "moondi": "moonbitstack/moondi",
 }
 
 
