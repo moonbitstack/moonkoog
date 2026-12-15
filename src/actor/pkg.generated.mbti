@@ -5,6 +5,8 @@ import {
   "moonbitlang/core/json",
   "moonbitstack/moona2a",
   "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/chan",
 }
 
 // Values
@@ -48,6 +50,19 @@ pub fn LocalTransport::new() -> Self
 pub async fn LocalTransport::publish(Self, Envelope) -> Unit raise ActorError
 pub fn LocalTransport::subscribe(Self, String, async (Envelope) -> Unit raise ActorError) -> Unit
 pub impl ActorTransport for LocalTransport
+
+pub struct SyncTransport {
+  inner : LocalTransport
+  mailbox : @chan.Mpmc[Envelope]
+  cancel : @moonsync.CancelToken
+}
+pub fn SyncTransport::drain_buffered(Self, max? : Int32) -> Array[Envelope]
+pub fn SyncTransport::new(capacity? : Int32) -> Self
+pub async fn SyncTransport::publish(Self, Envelope) -> Unit raise ActorError
+pub fn SyncTransport::subscribe(Self, String, async (Envelope) -> Unit raise ActorError) -> Unit
+pub fn SyncTransport::token(Self) -> @moonsync.CancelToken
+pub impl ActorTransport for SyncTransport
+pub impl @moonsync.Closable for SyncTransport
 
 #derive(Eq)
 pub(all) struct Topic {

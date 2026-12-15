@@ -3,6 +3,8 @@ import {
   "moonbitstack/moonstate",
   "moonbitstack/moona2a",
   "moonbitlang/core/json",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/chan",
 }
 
 import {
@@ -16,5 +18,8 @@ import {
 warnings = "-unused_package"
 
 options(
-  targets: { "actor_test.mbt": [ "native", "wasm", "js" ] },
+  targets: {
+    "actor_test.mbt": [ "native", "wasm", "js" ],
+    "sync_transport_test.mbt": [ "native", "wasm", "js" ],
+  },
 )
