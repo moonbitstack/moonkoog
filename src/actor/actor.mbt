@@ -212,10 +212,10 @@ fn envelope_text(payload : Json) -> String {
         _ =>
           match fields.get("message") {
             Some(String(s)) => s
-            _ => payload.stringify()
+            _ => @moonjson.dumps(payload)
           }
       }
-    _ => payload.stringify()
+    _ => @moonjson.dumps(payload)
   }
 }
 

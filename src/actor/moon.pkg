@@ -3,6 +3,7 @@ import {
   "moonbitstack/moonstate",
   "moonbitstack/moona2a",
   "moonbitlang/core/json",
+  "moonbitstack/moonjson",
   "moonbitstack/moonsync",
   "moonbitstack/moonsync/chan",
 }
