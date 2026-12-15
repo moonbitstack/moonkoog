@@ -3,6 +3,7 @@ package "moonbitstack/moonkoog"
 
 import {
   "moonbitlang/core/json",
+  "moonbitstack/moondi",
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonkoog/middleware",
   "moonbitstack/moonkoog/plan",
@@ -11,6 +12,10 @@ import {
 }
 
 // Values
+pub let agent_key : @moondi.Key[@agent.Agent]
+
+pub fn agent_module(lifetime? : @moondi.Lifetime) -> @moondi.Module
+
 pub fn answer_only(name? : String) -> @agent.Strategy
 
 pub fn as_tool(@agent.Agent, name? : String, description? : String) -> @agent.ToolSpec
@@ -18,6 +23,8 @@ pub fn as_tool(@agent.Agent, name? : String, description? : String) -> @agent.To
 pub fn calculator() -> @agent.ToolSpec
 
 pub fn chat() -> @agent.Strategy
+
+pub let config_key : @moondi.Key[@agent.AgentConfig]
 
 pub fn create_agent(&@moonmuse.Provider, @agent.AgentConfig, saver? : &@moonstate.Saver, store? : &@moonstate.Store, executor? : &@moonstate.Executor) -> @agent.Agent raise @moonstate.Refused
 
@@ -27,15 +34,31 @@ pub let default_options : @agent.Options
 
 pub fn describe(@agent.AgentError) -> String
 
+pub let executor_key : @moondi.Key[&@moonstate.Executor]
+
 pub fn handoff_tool(Array[String]) -> @agent.ToolSpec
+
+pub fn memory_module(saver? : &@moonstate.Saver, store? : &@moonstate.Store, lifetime? : @moondi.Lifetime) -> @moondi.Module
+
+pub let middleware_key : @moondi.SetKey[&@agent.Middleware]
+
+pub fn middleware_module(&@agent.Middleware) -> @moondi.Module
 
 pub fn plan_and_execute(@agent.AgentConfig, limit? : Int32, replan? : Bool) -> @agent.AgentConfig
 
+pub let provider_key : @moondi.Key[&@moonmuse.Provider]
+
 pub fn react(reasoning_prompt? : String, interval? : Int32) -> @agent.Strategy
+
+pub fn resolve_agent(@moondi.Scope) -> @agent.Agent raise
+
+pub let saver_key : @moondi.Key[&@moonstate.Saver]
 
 pub fn[S : Eq + Hash] search(Array[@plan.GoapAction[S]], S, @plan.GoapGoal[S]) -> Array[String]?
 
 pub fn single_run(streaming? : Bool) -> @agent.Strategy
+
+pub let store_key : @moondi.Key[&@moonstate.Store]
 
 pub fn structured_output(name? : String) -> @agent.Strategy
 
@@ -43,7 +66,11 @@ pub fn supervisor(@agent.AgentConfig, Array[@agent.Agent], instruction? : String
 
 pub fn swarm(@agent.AgentConfig, Array[@agent.Agent]) -> @agent.AgentConfig
 
+pub fn tool_module(@agent.ToolSpec) -> @moondi.Module
+
 pub fn[T : @json.ToJson] tool_result(T) -> String
+
+pub let tools_key : @moondi.SetKey[@agent.ToolSpec]
 
 // Errors
 

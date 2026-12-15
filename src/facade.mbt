@@ -31,6 +31,19 @@ pub using @agent {
   react,
   answer_only,
   structured_output,
+  provider_key,
+  config_key,
+  saver_key,
+  store_key,
+  executor_key,
+  tools_key,
+  middleware_key,
+  agent_key,
+  resolve_agent,
+  agent_module,
+  tool_module,
+  middleware_module,
+  memory_module,
 }
 
 ///|

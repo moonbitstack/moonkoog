@@ -4,12 +4,17 @@ package "moonbitstack/moonkoog/agent"
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
+  "moonbitstack/moondi",
   "moonbitstack/moonmuse",
   "moonbitstack/moonstate",
 }
 
 // Values
 pub async fn after_agent_hooks(Runtime, RunContext, AgentState) -> Array[Update]
+
+pub let agent_key : @moondi.Key[Agent]
+
+pub fn agent_module(lifetime? : @moondi.Lifetime) -> @moondi.Module
 
 pub let agent_node : String
 
@@ -20,6 +25,8 @@ pub async fn before_agent_hooks(Runtime, RunContext) -> Array[Update]
 pub fn chat() -> Strategy
 
 pub async fn compress(Runtime, RunContext, Array[@moonmuse.Message], HistoryPolicy) -> Compressed
+
+pub let config_key : @moondi.Key[AgentConfig]
 
 pub fn convert_missing_tools(Array[@moonmuse.Message], Array[String], MissingTools) -> Array[@moonmuse.Message]
 
@@ -35,13 +42,21 @@ pub let error_key : String
 
 pub fn error_text(Error) -> String
 
+pub let executor_key : @moondi.Key[&@moonstate.Executor]
+
 pub let finish_node : String
 
 pub let handoff_key : String
 
 pub fn install_tools(Runtime) -> Unit
 
+pub fn memory_module(saver? : &@moonstate.Saver, store? : &@moonstate.Store, lifetime? : @moondi.Lifetime) -> @moondi.Module
+
 pub fn merge(AgentState, Update) -> AgentState
+
+pub let middleware_key : @moondi.SetKey[&Middleware]
+
+pub fn middleware_module(&Middleware) -> @moondi.Module
 
 pub let model_node : String
 
@@ -65,19 +80,31 @@ pub async fn pipeline_model(Runtime, RunContext, ModelCall, RequestMode) -> Mode
 
 pub async fn pipeline_tool(Runtime, RunContext, ToolCall) -> ToolOutcome
 
+pub let provider_key : @moondi.Key[&@moonmuse.Provider]
+
 pub fn react(reasoning_prompt? : String, interval? : Int32) -> Strategy
+
+pub fn resolve_agent(@moondi.Scope) -> Agent raise
 
 pub fn role_code(@moonmuse.Role) -> String
 
 pub fn role_of(String) -> @moonmuse.Role?
 
+pub let saver_key : @moondi.Key[&@moonstate.Saver]
+
 pub fn single_run(streaming? : Bool) -> Strategy
 
 pub fn[T : @json.ToJson] store(String, T) -> Update
 
+pub let store_key : @moondi.Key[&@moonstate.Store]
+
 pub fn structured_output(name? : String) -> Strategy
 
+pub fn tool_module(ToolSpec) -> @moondi.Module
+
 pub fn[T : @json.ToJson] tool_result(T) -> String
+
+pub let tools_key : @moondi.SetKey[ToolSpec]
 
 pub let tools_node : String
 

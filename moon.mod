@@ -66,6 +66,7 @@ import {
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
+  "moonbitstack/moondi@0.0.4",
 }
 
 source = "src"

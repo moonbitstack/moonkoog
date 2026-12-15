@@ -5,6 +5,7 @@ import {
   "moonbitstack/moonjson",
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
+  "moonbitstack/moondi",
 }
 
 import {
@@ -12,6 +13,7 @@ import {
   "moonbitstack/moonmuse/fake",
   "moonbitstack/moonstate",
   "moonbitstack/moonkoog/multi",
+  "moonbitstack/moondi",
   "moonbitlang/async",
 } for "test"
 
@@ -27,6 +29,8 @@ warnings = "-unused_package"
 options(
   targets: {
     "agent_test.mbt": [ "native", "wasm", "js" ],
+    "di_async_test.mbt": [ "native", "wasm", "js" ],
+    "di_test.mbt": [ "native", "wasm", "js" ],
     "koog_test.mbt": [ "native", "wasm", "js" ],
     "langgraph_fixture_wbtest.mbt": [ "native", "wasm", "js" ],
     "langgraph_wbtest.mbt": [ "native", "wasm", "js" ],
