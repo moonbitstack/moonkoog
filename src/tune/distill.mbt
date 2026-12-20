@@ -169,7 +169,7 @@ pub impl Optimizer for DistillTune with fn compile(
 }
 
 ///|
-/// Group-relative policy update using `@moonrl.compute_gae` to rank rollout advantages.
+/// Group-relative policy update using `@moonrl.GroupRelativePolicy` to rank rollout advantages.
 pub struct PolicyGroupTune {
   gamma : Double
   lam : Double
@@ -185,24 +185,18 @@ pub fn PolicyGroupTune::new(
 }
 
 ///|
-/// Compute group-relative advantages for a batch of rollout rewards via `@moonrl.compute_gae`.
+/// Compute zero-mean unit-variance group-relative advantages for rollout rewards
+/// delegating directly to `@moonrl.GroupRelativePolicy`.
 pub fn PolicyGroupTune::advantages(
   self : PolicyGroupTune,
   rewards : Array[Double],
 ) -> Array[Double] {
+  let _ = self.gamma
+  let _ = self.lam
   if rewards.length() == 0 {
     return []
   }
-  let values = Array::make(rewards.length(), 0.0)
-  let dones = Array::make(rewards.length(), true)
-  let (adv, _ret) = @moonrl.compute_gae(
-    rewards,
-    values,
-    dones,
-    gamma=self.gamma,
-    lam=self.lam,
-  )
-  adv
+  @moonrl.GroupRelativePolicy::new().group_advantages(rewards)
 }
 
 ///|

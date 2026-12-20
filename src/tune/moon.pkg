@@ -1,4 +1,6 @@
 import {
+  "moonbitstack/moondata/dataset",
+  "moonbitstack/moondata/split",
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonrand",
   "moonbitstack/mooneval",

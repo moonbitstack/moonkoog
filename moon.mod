@@ -1,6 +1,6 @@
 name = "moonbitstack/moonkoog"
 
-version = "0.8.0"
+version = "0.8.1"
 
 readme = "README.md"
 
@@ -67,13 +67,14 @@ import {
   "moonbitstack/moonknob@0.3.1",
   "moonbitstack/moonmodel@0.2.5",
   "moonbitstack/moonrand@0.2.3",
-  "moonbitstack/moonopt@0.1.1",
-  "moonbitstack/moonml@0.1.2",
-  "moonbitstack/mooneval@0.1.1",
-  "moonbitstack/moontest@0.1.1",
-  "moonbitstack/moondl@0.1.1",
-  "moonbitstack/moonrl@0.1.1",
-  "moonbitstack/moonjax@0.1.1",
+  "moonbitstack/moondata@0.3.0",
+  "moonbitstack/moonopt@0.2.0",
+  "moonbitstack/moonml@0.2.0",
+  "moonbitstack/mooneval@0.1.2",
+  "moonbitstack/moontest@0.1.2",
+  "moonbitstack/moondl@0.2.0",
+  "moonbitstack/moonrl@0.2.0",
+  "moonbitstack/moonjax@0.2.0",
   "moonbitstack/moonvec@0.2.3",
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonast@0.3.3",

@@ -267,3 +267,41 @@ async test "multi-turn moonstate tool graph applies CompiledProfile for uplift" 
   let tuned_ans = tuned_agent.run("what is the answer?")
   assert_eq(tuned_ans, "42")
 }
+
+///|
+test "tune bridges moondata CaseDataset, TrajectoryDataset, k_fold and GRPO advantages" {
+  let cases = demo_cases()
+  let ds = @tune.cases_to_case_dataset(cases)
+  assert_eq(ds.length(), cases.length())
+  let splits = @tune.split_cases_kfold(cases, n_splits=2, seed=7UL)
+  assert_eq(splits.length(), 2)
+  assert_eq(splits[0].0.length() + splits[0].1.length(), cases.length())
+
+  let adv = @tune.PolicyGroupTune::new().advantages([1.0, 2.0, 3.0, 4.0])
+  let mut sum = 0.0
+  for a in adv {
+    sum = sum + a
+  }
+  assert_true(sum.abs() < 1.0e-9)
+
+  let empty = @agent.CompiledProfile::empty()
+  let tds = @tune.trials_to_trajectory_dataset([
+    {
+      trial: 0,
+      profile: empty,
+      score: 0.5,
+      tokens: 10,
+      latency_us: 12.0,
+      pareto_rank: 0,
+    },
+    {
+      trial: 1,
+      profile: empty,
+      score: 0.9,
+      tokens: 12,
+      latency_us: 14.0,
+      pareto_rank: 0,
+    },
+  ])
+  assert_eq(tds.transition_count(), 2)
+}

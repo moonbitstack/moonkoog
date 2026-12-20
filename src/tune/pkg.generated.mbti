@@ -4,6 +4,7 @@ package "moonbitstack/moonkoog/tune"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "moonbitstack/moondata/dataset",
   "moonbitstack/mooneval",
   "moonbitstack/moonknob",
   "moonbitstack/moonkoog/agent",
@@ -11,6 +12,8 @@ import {
 
 // Values
 pub fn case_to_demo(EvalCase, score? : Double) -> @agent.Demo
+
+pub fn cases_to_case_dataset(Array[EvalCase]) -> @dataset.CaseDataset
 
 pub fn dominates(TrialRecord, TrialRecord) -> Bool
 
@@ -28,7 +31,11 @@ pub fn seed_bytes(UInt64) -> Bytes
 
 pub fn select_budgeted_demos(Array[@agent.Demo], Int32, Int32) -> Array[@agent.Demo]
 
+pub fn split_cases_kfold(Array[EvalCase], n_splits? : Int32, seed? : UInt64) -> Array[(Array[EvalCase], Array[EvalCase])]
+
 pub fn text_embedding(String) -> Array[Double]
+
+pub fn trials_to_trajectory_dataset(Array[TrialRecord]) -> @dataset.TrajectoryDataset
 
 // Errors
 
