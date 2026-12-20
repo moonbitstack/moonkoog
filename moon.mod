@@ -1,6 +1,6 @@
 name = "moonbitstack/moonkoog"
 
-version = "0.8.2"
+version = "0.8.3"
 
 readme = "README.md"
 
@@ -69,7 +69,7 @@ import {
   "moonbitstack/moonrand@0.2.3",
   "moonbitstack/moondata@0.3.0",
   "moonbitstack/moonopt@0.2.0",
-  "moonbitstack/moonml@0.2.1",
+  "moonbitstack/moonml@0.2.2",
   "moonbitstack/mooneval@0.1.2",
   "moonbitstack/moontest@0.1.2",
   "moonbitstack/moondl@0.2.1",
