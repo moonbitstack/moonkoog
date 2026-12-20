@@ -1,0 +1,248 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonkoog/tune"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/mooneval",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonkoog/agent",
+}
+
+// Values
+pub fn case_to_demo(EvalCase, score? : Double) -> @agent.Demo
+
+pub fn dominates(TrialRecord, TrialRecord) -> Bool
+
+pub fn estimate_demo_tokens(@agent.Demo) -> Int32
+
+pub fn evaluate_profile(Array[EvalCase], @agent.CompiledProfile, (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, dataset_name? : String) -> EvalSummary
+
+pub fn is_significant_gain(@mooneval.Report, @mooneval.Report, alpha? : Double, min_gain? : Double) -> Bool
+
+pub fn pareto_frontier(Array[TrialRecord]) -> Array[TrialRecord]
+
+pub fn primary_slot(Array[@agent.TuneSlot]) -> String
+
+pub fn seed_bytes(UInt64) -> Bytes
+
+pub fn select_budgeted_demos(Array[@agent.Demo], Int32, Int32) -> Array[@agent.Demo]
+
+pub fn text_embedding(String) -> Array[Double]
+
+// Errors
+
+// Types and methods
+pub struct BootstrapFewShot {
+  min_score : Double
+}
+pub fn BootstrapFewShot::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn BootstrapFewShot::name(Self) -> String
+pub fn BootstrapFewShot::new(min_score? : Double) -> Self
+pub impl Optimizer for BootstrapFewShot
+
+pub struct BootstrapSearch {
+  candidates : Int32
+}
+pub fn BootstrapSearch::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn BootstrapSearch::name(Self) -> String
+pub fn BootstrapSearch::new(candidates? : Int32) -> Self
+pub impl Optimizer for BootstrapSearch
+
+pub(all) struct CompileResult {
+  profile : @agent.CompiledProfile
+  baseline_score : Double
+  best_score : Double
+  trials : Array[TrialRecord]
+  significant : Bool
+  frontier : Array[TrialRecord]
+}
+
+pub struct CoordinateTune {
+  candidates : Array[String]
+  temperatures : Array[Double]
+}
+pub fn CoordinateTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn CoordinateTune::name(Self) -> String
+pub fn CoordinateTune::new(candidates? : Array[String], temperatures? : Array[Double]) -> Self
+pub impl Optimizer for CoordinateTune
+
+pub struct CustomFinetuner {
+  inner : &Finetuner
+}
+pub fn CustomFinetuner::finetune(Self, String, Array[@agent.Demo], String, UInt64) -> String
+pub fn CustomFinetuner::name(Self) -> String
+pub fn CustomFinetuner::new(&Finetuner) -> Self
+pub impl Finetuner for CustomFinetuner
+
+pub struct CustomOptimizer {
+  inner : &Optimizer
+}
+pub fn CustomOptimizer::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn CustomOptimizer::name(Self) -> String
+pub fn CustomOptimizer::new(&Optimizer) -> Self
+pub impl Optimizer for CustomOptimizer
+
+pub struct DistillTune {
+  finetuner : &Finetuner
+  base_model : String
+  min_score : Double
+}
+pub fn DistillTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn DistillTune::name(Self) -> String
+pub fn DistillTune::new(&Finetuner, String, min_score? : Double) -> Self
+pub impl Optimizer for DistillTune
+
+pub struct EnsembleTune {
+  profiles : Array[@agent.CompiledProfile]
+}
+pub fn EnsembleTune::merge_best(Self) -> @agent.CompiledProfile
+pub fn EnsembleTune::new(Array[@agent.CompiledProfile]) -> Self
+
+pub(all) struct EvalCase {
+  id : String
+  inputs : Map[String, @json.Json]
+  expected : String
+  context : Array[String]
+}
+pub fn EvalCase::new(String, Map[String, @json.Json], String, context? : Array[String]) -> Self
+pub fn EvalCase::to_mooneval(Self) -> @mooneval.Case
+
+pub(all) struct EvalSummary {
+  mean_score : Double
+  total_tokens : Int32
+  mean_latency_us : Double
+  feedbacks : Array[String]
+  report : @mooneval.Report
+}
+
+pub struct IntrospectiveTune {
+  base_instruction : String
+}
+pub fn IntrospectiveTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn IntrospectiveTune::name(Self) -> String
+pub fn IntrospectiveTune::new(base_instruction? : String) -> Self
+pub impl Optimizer for IntrospectiveTune
+
+pub struct JointTune {
+  prompt_opt : &Optimizer
+  distill : DistillTune
+}
+pub fn JointTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn JointTune::name(Self) -> String
+pub fn JointTune::new(&Optimizer, DistillTune) -> Self
+pub impl Optimizer for JointTune
+
+pub struct KnnFewShot {
+  k : Int32
+  demos : Array[@agent.Demo]
+}
+pub fn KnnFewShot::new(k? : Int32, demos? : Array[@agent.Demo]) -> Self
+pub fn KnnFewShot::select(Self, String) -> Array[@agent.Demo]
+
+pub struct LabeledFewShot {
+  k : Int32
+}
+pub fn LabeledFewShot::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn LabeledFewShot::name(Self) -> String
+pub fn LabeledFewShot::new(k? : Int32) -> Self
+pub impl Optimizer for LabeledFewShot
+
+pub struct LocalLoraFinetuner {
+  lr : Double
+  steps : Int32
+}
+pub fn LocalLoraFinetuner::finetune(Self, String, Array[@agent.Demo], String, UInt64) -> String
+pub fn LocalLoraFinetuner::name(Self) -> String
+pub fn LocalLoraFinetuner::new(lr? : Double, steps? : Int32) -> Self
+pub impl Finetuner for LocalLoraFinetuner
+
+pub struct ParetoReflectiveTune {
+  mutations : Int32
+  base_instruction : String
+}
+pub fn ParetoReflectiveTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn ParetoReflectiveTune::name(Self) -> String
+pub fn ParetoReflectiveTune::new(mutations? : Int32, base_instruction? : String) -> Self
+pub impl Optimizer for ParetoReflectiveTune
+
+pub struct PolicyGroupTune {
+  gamma : Double
+  lam : Double
+}
+pub fn PolicyGroupTune::advantages(Self, Array[Double]) -> Array[Double]
+pub fn PolicyGroupTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn PolicyGroupTune::name(Self) -> String
+pub fn PolicyGroupTune::new(gamma? : Double, lam? : Double) -> Self
+pub impl Optimizer for PolicyGroupTune
+
+pub(all) struct RichScore {
+  score : Double
+  feedback : String?
+  tokens : Int32
+  latency_us : Double
+}
+pub fn RichScore::new(Double, feedback? : String, tokens? : Int32, latency_us? : Double) -> Self
+
+pub struct RuleInductionTune {
+  base_instruction : String
+}
+pub fn RuleInductionTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn RuleInductionTune::name(Self) -> String
+pub fn RuleInductionTune::new(base_instruction? : String) -> Self
+pub impl Optimizer for RuleInductionTune
+
+pub struct SurrogateTune {
+  instruction_pool : Array[String]
+  adapter_pool : Array[String]
+}
+pub fn SurrogateTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn SurrogateTune::name(Self) -> String
+pub fn SurrogateTune::new(instruction_pool? : Array[String], adapter_pool? : Array[String]) -> Self
+pub impl Optimizer for SurrogateTune
+
+pub(all) struct TrialRecord {
+  trial : Int32
+  profile : @agent.CompiledProfile
+  score : Double
+  tokens : Int32
+  latency_us : Double
+  pareto_rank : Int32
+}
+
+pub(all) struct TuneConfig {
+  intensity : TuneIntensity
+  max_trials : Int32
+  max_demos : Int32
+  concurrency : Int32
+  token_budget : Int32
+  seed : UInt64
+  alpha : Double
+  min_gain : Double
+}
+pub fn TuneConfig::new() -> Self
+pub fn TuneConfig::preset(TuneIntensity) -> Self
+pub fn TuneConfig::resolve(config? : Self, max_trials? : Int32, max_demos? : Int32, concurrency? : Int32, token_budget? : Int32, seed? : UInt64, alpha? : Double, min_gain? : Double, wins? : @moonknob.Wins) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TuneIntensity {
+  Light
+  Medium
+  Heavy
+}
+
+// Type aliases
+pub type ProfileEval = (EvalCase, @agent.CompiledProfile) -> @agent.Prediction
+
+pub type RichMetric = (EvalCase, @agent.Prediction) -> RichScore
+
+// Traits
+pub(open) trait Finetuner {
+  fn name(Self) -> String
+  fn finetune(Self, String, Array[@agent.Demo], String, UInt64) -> String
+}
+
+pub(open) trait Optimizer {
+  fn name(Self) -> String
+  fn compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+}

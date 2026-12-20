@@ -160,7 +160,134 @@ fn node_run(runtime : Runtime, kind : NodeKind) -> NodeBody {
       async fn(state, run) { node_custom(runtime, name, state, run) }
     // Compiled through the graph engine's own subgraph support, never as a plain node.
     Delegate(_) => fn(_state, _run) { [@moonstate.Step::Goto(finish_node)] }
+    Predict(sig~, adapter~) =>
+      async fn(state, run) { node_predict(runtime, sig, adapter, state, run) }
+    Refine(sig~, rounds~, adapter~) =>
+      async fn(state, run) {
+        node_refine(runtime, sig, rounds, adapter, state, run)
+      }
   }
+}
+
+///|
+/// Execute a declarative [`NodeKind::Predict`] step inside a strategy graph.
+pub async fn node_predict(
+  runtime : Runtime,
+  sig : SigSpec,
+  adapter_name : String,
+  state : AgentState,
+  _run : @moonstate.Run,
+) -> Array[@moonstate.Step[AgentState, Update]] {
+  let adapter = if adapter_name != "" {
+    adapter_by_name(adapter_name)
+  } else {
+    runtime.adapter.unwrap_or(ChatAdapter::new())
+  }
+  let patch = match runtime.profile {
+    Some(p) => p.get(runtime.name).unwrap_or(SlotPatch::empty())
+    None => SlotPatch::empty()
+  }
+  let input_name = match sig.inputs() {
+    [first, ..] => first.name
+    [] => "input"
+  }
+  let inputs : Map[String, Json] = Map([
+    (input_name, Json::string(last_user_text_from(state.messages))),
+  ])
+  let predicted = Ok(
+    predict(
+      runtime.provider,
+      runtime.model,
+      sig,
+      inputs,
+      adapter~,
+      demos=patch.demos,
+      instructions?=patch.instruction,
+      options=runtime.options,
+    ),
+  ) catch {
+    err => Err(err)
+  }
+  match predicted {
+    Ok(pred) => {
+      let text = @moonjson.dumps(pred.to_json())
+      [
+        @moonstate.Step::Write(Append([@moonmuse.Message::assistant(text)])),
+        @moonstate.Step::Write(Spend(model_calls=1, tool_calls=0)),
+        @moonstate.Step::Write(Answer(text)),
+        @moonstate.Step::Goto(finish_node),
+      ]
+    }
+    Err(err) => failed(describe(err))
+  }
+}
+
+///|
+/// Execute a bounded [`NodeKind::Refine`] step enforcing signature constraints.
+pub async fn node_refine(
+  runtime : Runtime,
+  sig : SigSpec,
+  rounds : Int32,
+  adapter_name : String,
+  state : AgentState,
+  _run : @moonstate.Run,
+) -> Array[@moonstate.Step[AgentState, Update]] {
+  let adapter = if adapter_name != "" {
+    adapter_by_name(adapter_name)
+  } else {
+    runtime.adapter.unwrap_or(ChatAdapter::new())
+  }
+  let patch = match runtime.profile {
+    Some(p) => p.get(runtime.name).unwrap_or(SlotPatch::empty())
+    None => SlotPatch::empty()
+  }
+  let input_name = match sig.inputs() {
+    [first, ..] => first.name
+    [] => "input"
+  }
+  let inputs : Map[String, Json] = Map([
+    (input_name, Json::string(last_user_text_from(state.messages))),
+  ])
+  let predicted = Ok(
+    refine(
+      runtime.provider,
+      runtime.model,
+      sig,
+      inputs,
+      rounds,
+      fn(_p) { (1.0, None) },
+      adapter~,
+      demos=patch.demos,
+      instructions?=patch.instruction,
+      options=runtime.options,
+    ),
+  ) catch {
+    err => Err(err)
+  }
+  match predicted {
+    Ok(pred) => {
+      let text = @moonjson.dumps(pred.to_json())
+      [
+        @moonstate.Step::Write(Append([@moonmuse.Message::assistant(text)])),
+        @moonstate.Step::Write(Spend(model_calls=rounds, tool_calls=0)),
+        @moonstate.Step::Write(Answer(text)),
+        @moonstate.Step::Goto(finish_node),
+      ]
+    }
+    Err(err) => failed(describe(err))
+  }
+}
+
+///|
+fn last_user_text_from(messages : Array[@moonmuse.Message]) -> String {
+  let mut idx = messages.length() - 1
+  while idx >= 0 {
+    if messages[idx].role is @moonmuse.User {
+      return messages[idx].text_content()
+    }
+    idx = idx - 1
+  }
+  ""
 }
 
 ///|

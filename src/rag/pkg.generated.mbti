@@ -28,6 +28,8 @@ pub async fn Rag::before_agent(Self, @agent.RunContext) -> Array[@agent.Update]
 pub fn Rag::install(Self, @agent.Tools) -> Unit
 pub fn Rag::name(Self) -> String
 pub fn Rag::new(&@moonrag.Retriever, limit? : Int32, label? : String) -> Self
+pub fn Rag::slots(Self) -> Array[@agent.TuneSlot]
+pub fn Rag::with_profile(Self, @agent.CompiledProfile) -> Self
 pub async fn Rag::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
 pub async fn Rag::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
 pub impl @agent.Middleware for Rag

@@ -60,3 +60,18 @@ pub fn mailbox_pending_bounded(
     queued
   }
 }
+
+///|
+pub fn clamp_demo_count(
+  chosen : Int32,
+  max_demos : Int32,
+) -> Int32 where {
+  proof_require: chosen >= 0 && max_demos >= 0,
+  proof_ensure: r => 0 <= r && r <= max_demos,
+} {
+  if chosen > max_demos {
+    max_demos
+  } else {
+    chosen
+  }
+}

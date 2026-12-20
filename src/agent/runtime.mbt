@@ -26,6 +26,9 @@ pub struct Runtime {
   middleware : Array[&Middleware]
   events : EventHandler
   structured : Structured?
+  sig : SigSpec?
+  adapter : &Adapter?
+  profile : CompiledProfile?
   chooser : &Chooser?
   exit_tool : String?
   missing_tools : MissingTools

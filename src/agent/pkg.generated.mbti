@@ -2,14 +2,20 @@
 package "moonbitstack/moonkoog/agent"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
   "moonbitstack/moondi",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonmodel",
   "moonbitstack/moonmuse",
   "moonbitstack/moonstate",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub fn adapter_by_name(String) -> &Adapter
+
 pub async fn after_agent_hooks(Runtime, RunContext, AgentState) -> Array[Update]
 
 pub let agent_key : @moondi.Key[Agent]
@@ -21,6 +27,10 @@ pub let agent_node : String
 pub fn answer_only(name? : String) -> Strategy
 
 pub async fn before_agent_hooks(Runtime, RunContext) -> Array[Update]
+
+pub async fn best_of_n(&@moonmuse.Provider, String, SigSpec, Map[String, @json.Json], Int32, (Prediction) -> (Double, String?), seed? : Bytes, adapter? : &Adapter, demos? : Array[Demo], instructions? : String, threshold? : Double, options? : Options) -> Prediction raise AgentError
+
+pub async fn chain_of_thought(&@moonmuse.Provider, String, SigSpec, Map[String, @json.Json], adapter? : &Adapter, demos? : Array[Demo], instructions? : String, feedback? : String, options? : Options) -> Prediction raise AgentError
 
 pub fn chat() -> Strategy
 
@@ -60,6 +70,8 @@ pub fn middleware_module(&Middleware) -> @moondi.Module
 
 pub let model_node : String
 
+pub async fn multi_chain_comparison(&@moonmuse.Provider, String, SigSpec, Map[String, @json.Json], Array[Prediction], adapter? : &Adapter, options? : Options) -> Prediction raise AgentError
+
 pub async fn node_agent(Runtime, String, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
 
 pub async fn node_compress(Runtime, HistoryPolicy, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
@@ -70,25 +82,42 @@ pub async fn node_execute(Runtime, ExecuteMode, AgentState, @moonstate.Run) -> A
 
 pub async fn node_finish(Runtime, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
 
+pub async fn node_predict(Runtime, SigSpec, String, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
+
+pub async fn node_refine(Runtime, SigSpec, Int32, String, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
+
 pub async fn node_request(Runtime, RequestMode, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
 
 pub async fn node_request_to(Runtime, RequestMode, String, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
 
 pub async fn node_think(Runtime, AgentState, @moonstate.Run, prompt~ : String, every~ : Int32) -> Array[@moonstate.Step[AgentState, Update]]
 
+pub async fn[T, R] parallel_batch(ArrayView[T], async (T) -> R raise AgentError, concurrency? : Int32) -> Array[R] raise AgentError
+
 pub async fn pipeline_model(Runtime, RunContext, ModelCall, RequestMode) -> ModelOutcome
 
 pub async fn pipeline_tool(Runtime, RunContext, ToolCall) -> ToolOutcome
 
+pub async fn predict(&@moonmuse.Provider, String, SigSpec, Map[String, @json.Json], adapter? : &Adapter, demos? : Array[Demo], instructions? : String, feedback? : String, options? : Options) -> Prediction raise AgentError
+
+pub async fn program_of_thought(&@moonmuse.Provider, String, SigSpec, Map[String, @json.Json], &CodeRunner, max_steps? : Int32, adapter? : &Adapter, demos? : Array[Demo], options? : Options) -> Prediction raise AgentError
+
 pub let provider_key : @moondi.Key[&@moonmuse.Provider]
 
 pub fn react(reasoning_prompt? : String, interval? : Int32) -> Strategy
+
+pub async fn refine(&@moonmuse.Provider, String, SigSpec, Map[String, @json.Json], Int32, (Prediction) -> (Double, String?), seed? : Bytes, adapter? : &Adapter, demos? : Array[Demo], instructions? : String, threshold? : Double, options? : Options) -> Prediction raise AgentError
+
+#callsite(autofill(loc))
+pub fn refused_at(String, loc~ : SourceLoc) -> AgentError
 
 pub fn resolve_agent(@moondi.Scope) -> Agent raise
 
 pub fn role_code(@moonmuse.Role) -> String
 
 pub fn role_of(String) -> @moonmuse.Role?
+
+pub fn rollout_extra(Map[String, @json.Json], Bytes, Int32) -> Map[String, @json.Json]
 
 pub let saver_key : @moondi.Key[&@moonstate.Saver]
 
@@ -114,6 +143,7 @@ pub(all) suberror AgentError {
   Refused(reason~ : String)
   Engine(@moonstate.GraphError)
 }
+pub fn AgentError::error_class(Self) -> @moonward.ErrorClass
 
 // Types and methods
 pub struct Agent {
@@ -145,6 +175,9 @@ pub(all) struct AgentConfig {
   middleware : Array[&Middleware]
   strategy : Strategy?
   structured : Structured?
+  sig : SigSpec?
+  adapter : &Adapter?
+  profile : CompiledProfile?
   events : EventHandler
   exit_tool : String?
   missing_tools : MissingTools
@@ -154,6 +187,7 @@ pub fn AgentConfig::chat(String, name? : String) -> Self
 pub fn AgentConfig::exit_tool_spec() -> ToolSpec
 pub fn AgentConfig::new(String, name? : String) -> Self
 pub fn AgentConfig::react(String, name? : String, reasoning_prompt? : String, interval? : Int32) -> Self
+pub fn AgentConfig::with_adapter(Self, &Adapter) -> Self
 pub fn AgentConfig::with_events(Self, EventHandler) -> Self
 pub fn AgentConfig::with_instructions(Self, String) -> Self
 pub fn AgentConfig::with_limits(Self, Limits) -> Self
@@ -161,6 +195,8 @@ pub fn AgentConfig::with_middleware(Self, &Middleware) -> Self
 pub fn AgentConfig::with_missing_tools(Self, MissingTools) -> Self
 pub fn AgentConfig::with_node(Self, String, async (Runtime, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]) -> Self
 pub fn AgentConfig::with_options(Self, Options) -> Self
+pub fn AgentConfig::with_profile(Self, CompiledProfile) -> Self
+pub fn AgentConfig::with_sig(Self, SigSpec) -> Self
 pub fn AgentConfig::with_strategy(Self, Strategy) -> Self
 pub fn AgentConfig::with_structured(Self, Structured) -> Self
 pub fn AgentConfig::with_tools(Self, Array[ToolSpec]) -> Self
@@ -183,10 +219,76 @@ pub fn AgentState::with_messages(Self, Array[@moonmuse.Message]) -> Self
 pub impl @json.FromJson for AgentState
 pub impl @json.ToJson for AgentState
 
+pub struct ChatAdapter {
+  fallback_json : Bool
+}
+pub fn ChatAdapter::format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
+pub fn ChatAdapter::name(Self) -> String
+pub fn ChatAdapter::new(fallback_json? : Bool) -> Self
+pub fn ChatAdapter::parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
+pub impl Adapter for ChatAdapter
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Citation {
+  source : String
+  snippet : String
+  score : Double
+}
+pub fn Citation::new(String, String, score? : Double) -> Self
+pub fn Citation::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompileMeta {
+  optimizer : String
+  score : Double
+  baseline_score : Double
+  trials : Int32
+  seed : UInt64
+  notes : String
+}
+pub fn CompileMeta::empty() -> Self
+pub fn CompileMeta::from_json(@json.Json) -> Self
+pub fn CompileMeta::to_json(Self) -> @json.Json
+
+pub(all) struct CompiledProfile {
+  slots : Map[String, SlotPatch]
+  meta : CompileMeta
+}
+#alias("_[_]")
+pub fn CompiledProfile::at(Self, String) -> SlotPatch
+pub fn CompiledProfile::empty() -> Self
+pub fn CompiledProfile::get(Self, String) -> SlotPatch?
+pub fn CompiledProfile::load_json(String) -> Self raise AgentError
+pub fn CompiledProfile::merge(Self, Self) -> Self
+pub fn CompiledProfile::new(Map[String, SlotPatch], meta? : CompileMeta) -> Self
+pub fn CompiledProfile::save_json(Self) -> String
+pub fn CompiledProfile::with_slot(Self, String, SlotPatch) -> Self
+
 pub(all) enum Compressed {
   Done(Array[@moonmuse.Message])
   Refused(reason~ : String)
 }
+
+pub struct CustomAdapter {
+  inner : &Adapter
+}
+pub fn CustomAdapter::format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
+pub fn CustomAdapter::name(Self) -> String
+pub fn CustomAdapter::new(&Adapter) -> Self
+pub fn CustomAdapter::parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
+pub impl Adapter for CustomAdapter
+
+pub(all) struct Demo {
+  inputs : Map[String, @json.Json]
+  outputs : Map[String, @json.Json]
+  rationale : String?
+  tool_trace : Array[String]
+  score : Double
+}
+pub fn Demo::from_json(@json.Json) -> Self raise AgentError
+pub fn Demo::new(Map[String, @json.Json], Map[String, @json.Json], rationale? : String, tool_trace? : Array[String], score? : Double) -> Self
+pub fn Demo::to_json(Self) -> @json.Json
+pub fn Demo::with_rationale(Self, String) -> Self
 
 pub(all) enum Event {
   AgentStarted(name~ : String)
@@ -255,6 +357,39 @@ pub(all) enum ExecuteMode {
   Single(Int32)
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldMedia {
+  Text
+  Json
+  History
+  Image
+  Audio
+  ToolCalls
+  Citations
+  Code
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldRole {
+  Input
+  Rationale
+  Output
+}
+
+pub(all) struct FieldSpec {
+  name : String
+  role : FieldRole
+  media : FieldMedia
+  description : String
+  prefix : String
+  required : Bool
+  model_type : @moonmodel.Type?
+}
+pub fn FieldSpec::new(String, FieldRole, media? : FieldMedia, description? : String, prefix? : String, required? : Bool, model_type? : @moonmodel.Type) -> Self
+pub fn FieldSpec::optional(Self) -> Self
+pub fn FieldSpec::with_desc(Self, String) -> Self
+pub fn FieldSpec::with_media(Self, FieldMedia) -> Self
+
 pub struct FirstChoice {
 }
 pub async fn FirstChoice::choose(Self, Array[@moonmuse.Reply]) -> @moonmuse.Reply
@@ -266,12 +401,21 @@ pub(all) enum HistoryPolicy {
   FromLast(Int32)
 }
 
+pub struct JsonAdapter {
+}
+pub fn JsonAdapter::format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
+pub fn JsonAdapter::name(Self) -> String
+pub fn JsonAdapter::new() -> Self
+pub fn JsonAdapter::parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
+pub impl Adapter for JsonAdapter
+
 pub(all) struct Limits {
   iterations : Int32
   tool_calls : Int32
   steps : Int32
 }
 pub fn Limits::new() -> Self
+pub fn Limits::resolve(config? : Self, iterations? : Int32, tool_calls? : Int32, steps? : Int32, wins? : @moonknob.Wins) -> Self
 pub fn Limits::with_iterations(Self, Int32) -> Self
 pub fn Limits::with_steps(Self, Int32) -> Self
 pub fn Limits::with_tool_calls(Self, Int32) -> Self
@@ -311,6 +455,8 @@ pub(all) enum NodeKind {
   Custom(String)
   Turn(mode~ : RequestMode, then~ : String)
   Delegate(@moonstate.Graph[AgentState, Update])
+  Predict(sig~ : SigSpec, adapter~ : String)
+  Refine(sig~ : SigSpec, rounds~ : Int32, adapter~ : String)
 }
 
 pub(all) struct Options {
@@ -320,6 +466,7 @@ pub(all) struct Options {
   stop : Array[String]
   extra : Map[String, @json.Json]
 }
+pub fn Options::resolve(config? : Self, temperature? : Double, max_tokens? : Int32, choice? : @moonmuse.ToolChoice, stop? : Array[String], extra? : Map[String, @json.Json], wins? : @moonknob.Wins) -> Self
 
 pub struct Passthrough {
   label : String
@@ -332,6 +479,22 @@ pub fn Passthrough::new(String) -> Self
 pub async fn Passthrough::wrap_model(Self, RunContext, ModelCall, async (ModelCall) -> ModelOutcome) -> ModelOutcome
 pub async fn Passthrough::wrap_tool(Self, RunContext, ToolCall, async (ToolCall) -> ToolOutcome) -> ToolOutcome
 pub impl Middleware for Passthrough
+
+pub(all) struct Prediction {
+  fields : Map[String, @json.Json]
+  rationale : String?
+  citations : Array[Citation]
+  raw : String
+  tokens : Int32
+  latency_us : Double
+}
+#alias("_[_]")
+pub fn Prediction::at(Self, String) -> @json.Json
+pub fn Prediction::get(Self, String) -> @json.Json?
+pub fn Prediction::get_str(Self, String) -> String
+pub fn Prediction::new(Map[String, @json.Json], rationale? : String, citations? : Array[Citation], raw? : String, tokens? : Int32, latency_us? : Double) -> Self
+pub fn Prediction::to_json(Self) -> @json.Json
+pub fn Prediction::with_field(Self, String, @json.Json) -> Self
 
 pub(all) enum RequestMode {
   Tools
@@ -366,6 +529,9 @@ pub struct Runtime {
   middleware : Array[&Middleware]
   events : EventHandler
   structured : Structured?
+  sig : SigSpec?
+  adapter : &Adapter?
+  profile : CompiledProfile?
   chooser : &Chooser?
   exit_tool : String?
   missing_tools : MissingTools
@@ -378,6 +544,82 @@ pub fn Runtime::provider(Self) -> &@moonmuse.Provider
 pub fn Runtime::request_for(Self, RequestMode, AgentState) -> @moonmuse.Request
 pub fn Runtime::tool(Self, String) -> ToolSpec?
 pub fn Runtime::tool_specs(Self) -> Array[@moonmuse.Tool]
+
+pub(all) struct SigConstraint {
+  name : String
+  check : (Prediction) -> Bool
+  feedback : String
+}
+pub fn SigConstraint::new(String, String, (Prediction) -> Bool) -> Self
+
+pub(all) struct SigSpec {
+  name : String
+  instructions : String
+  fields : Array[FieldSpec]
+  constraints : Array[SigConstraint]
+}
+pub fn SigSpec::from_structured(Structured) -> Self
+pub fn SigSpec::inputs(Self) -> Array[FieldSpec]
+pub fn SigSpec::new(String, instructions? : String, fields? : Array[FieldSpec], constraints? : Array[SigConstraint]) -> Self
+pub fn SigSpec::outputs(Self) -> Array[FieldSpec]
+pub fn SigSpec::parse(String, name? : String, instructions? : String) -> Self raise AgentError
+pub fn SigSpec::rationales(Self) -> Array[FieldSpec]
+pub fn SigSpec::target_fields(Self) -> Array[FieldSpec]
+pub fn SigSpec::to_json_schema(Self) -> @json.Json
+pub fn SigSpec::with_constraint(Self, SigConstraint) -> Self
+pub fn SigSpec::with_instructions(Self, String) -> Self
+pub fn SigSpec::with_rationale(Self, name? : String, description? : String) -> Self
+
+pub struct Signature[In, Out] {
+  spec : SigSpec
+  encode : (In) -> Map[String, @json.Json]
+  decode : (Prediction) -> Out raise AgentError
+}
+pub fn[In, Out] Signature::new(SigSpec, (In) -> Map[String, @json.Json], (Prediction) -> Out raise AgentError) -> Self[In, Out]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SlotKind {
+  Instruction
+  Demos
+  AdapterName
+  Temperature
+  MaxTokens
+  Limit
+  ModelId
+  PromptTemplate
+}
+
+pub(all) struct SlotPatch {
+  instruction : String?
+  demos : Array[Demo]
+  adapter : String?
+  temperature : Double?
+  max_tokens : Int32?
+  limit : Int32?
+  model : String?
+  meta : Map[String, @json.Json]
+}
+pub fn SlotPatch::empty() -> Self
+pub fn SlotPatch::from_json(@json.Json) -> Self raise AgentError
+pub fn SlotPatch::to_json(Self) -> @json.Json
+pub fn SlotPatch::with_adapter(Self, String) -> Self
+pub fn SlotPatch::with_demos(Self, Array[Demo]) -> Self
+pub fn SlotPatch::with_instruction(Self, String) -> Self
+pub fn SlotPatch::with_limit(Self, Int32) -> Self
+pub fn SlotPatch::with_model(Self, String) -> Self
+pub fn SlotPatch::with_temperature(Self, Double) -> Self
+
+pub(all) struct SlotTrace {
+  slot : String
+  inputs : Map[String, @json.Json]
+  outputs : Map[String, @json.Json]
+  rationale : String?
+  tool_calls : Array[String]
+  tokens : Int32
+  latency_us : Double
+  error : String?
+}
+pub fn SlotTrace::new(String, Map[String, @json.Json], Map[String, @json.Json], rationale? : String, tool_calls? : Array[String], tokens? : Int32, latency_us? : Double, error? : String) -> Self
 
 pub(all) struct Strategy {
   name : String
@@ -397,6 +639,14 @@ pub(all) struct Structured {
   schema : @json.Json
 }
 pub fn Structured::new(String, @json.Json) -> Self
+
+pub struct ToolAdapter {
+}
+pub fn ToolAdapter::format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
+pub fn ToolAdapter::name(Self) -> String
+pub fn ToolAdapter::new() -> Self
+pub fn ToolAdapter::parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
+pub impl Adapter for ToolAdapter
 
 pub(all) struct ToolCall {
   part : @moonmuse.Part
@@ -423,6 +673,24 @@ pub fn Tools::new() -> Self
 pub fn Tools::register(Self, name~ : String, description~ : String, run~ : async (@json.Json, RunContext) -> String, schema? : @json.Json) -> Unit
 pub fn Tools::specs(Self) -> Array[ToolSpec]
 
+pub(all) struct TuneSlot {
+  path : String
+  kind : SlotKind
+  description : String
+  default_value : String
+  spec : SigSpec?
+}
+pub fn TuneSlot::new(String, SlotKind, description? : String, default_value? : String, spec? : SigSpec) -> Self
+
+pub struct TwoStepAdapter {
+  extractor : &Adapter
+}
+pub fn TwoStepAdapter::format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
+pub fn TwoStepAdapter::name(Self) -> String
+pub fn TwoStepAdapter::new(extractor? : &Adapter) -> Self
+pub fn TwoStepAdapter::parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
+pub impl Adapter for TwoStepAdapter
+
 pub(all) enum Update {
   Append(Array[@moonmuse.Message])
   Replace(Array[@moonmuse.Message])
@@ -437,14 +705,34 @@ pub fn Update::to_json(Self) -> @json.Json
 pub impl @json.FromJson for Update
 pub impl @json.ToJson for Update
 
+pub struct XmlAdapter {
+}
+pub fn XmlAdapter::format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
+pub fn XmlAdapter::name(Self) -> String
+pub fn XmlAdapter::new() -> Self
+pub fn XmlAdapter::parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
+pub impl Adapter for XmlAdapter
+
 // Type aliases
 pub type Listener = (Event) -> Unit
 
 pub type NodeFn = async (Runtime, AgentState, @moonstate.Run) -> Array[@moonstate.Step[AgentState, Update]]
 
+pub type RewardFn = (Prediction) -> (Double, String?)
+
 // Traits
+pub(open) trait Adapter {
+  fn name(Self) -> String
+  fn format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
+  fn parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
+}
+
 pub(open) trait Chooser {
   async fn choose(Self, Array[@moonmuse.Reply]) -> @moonmuse.Reply
+}
+
+pub(open) trait CodeRunner {
+  async fn run(Self, String) -> Result[String, String]
 }
 
 pub(open) trait Middleware {
@@ -454,4 +742,9 @@ pub(open) trait Middleware {
   async fn wrap_model(Self, RunContext, ModelCall, async (ModelCall) -> ModelOutcome) -> ModelOutcome
   async fn wrap_tool(Self, RunContext, ToolCall, async (ToolCall) -> ToolOutcome) -> ToolOutcome
   async fn after_agent(Self, RunContext, AgentState) -> Array[Update]
+}
+
+pub(open) trait Tunable {
+  fn slots(Self) -> Array[TuneSlot]
+  fn with_profile(Self, CompiledProfile) -> Self
 }

@@ -90,3 +90,21 @@ test "an annotation on anything but a free function is refused" {
   }
   assert_true(refused)
 }
+
+///|
+test "a struct annotated with koog.sig emits a typed SigSpec helper" {
+  let code = generate(
+    (
+      #|#koog.sig(name="qa", instructions="Answer clearly")
+      #|struct QaSig {
+      #|  question : String
+      #|  rationale : String
+      #|  answer : String
+      #|}
+    ),
+  )
+  assert_true(code.contains("pub fn qasig_sig() -> @moonkoog.SigSpec"))
+  assert_true(code.contains("@moonkoog.FieldRole::Input"))
+  assert_true(code.contains("@moonkoog.FieldRole::Rationale"))
+  assert_true(code.contains("@moonkoog.FieldRole::Output"))
+}

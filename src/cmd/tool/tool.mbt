@@ -105,21 +105,81 @@ fn spec_of(
 }
 
 ///|
+/// Build a `@moonkoog.SigSpec` declaration for a `#koog.sig` annotated struct.
+fn sig_of(
+  attr : @attribute.Attribute,
+  struct_name : String,
+  fields : Array[@gen.Field],
+  file : String,
+) -> String raise {
+  let where_ = at(attr, file)
+  let args = @attr.Spec::new("koog.sig")
+    .optional("name", Str)
+    .optional("instructions", Str)
+    .optional("rationale", Str)
+    .bind(attr)
+  let name = args.str("name").unwrap_or(struct_name)
+  let instructions = args.str("instructions").unwrap_or("")
+  let field_exprs : Array[String] = []
+  for f in fields {
+    let role = if f.name == "rationale" || f.name == "reasoning" {
+      "@moonkoog.FieldRole::Rationale"
+    } else if f.name.has_prefix("out_") ||
+      f.name == "answer" ||
+      f.name == "output" {
+      "@moonkoog.FieldRole::Output"
+    } else {
+      "@moonkoog.FieldRole::Input"
+    }
+    let req = !@gen.is_optional(f.ty)
+    field_exprs.push(
+      "@moonkoog.FieldSpec::new(\{quoted(f.name)}, \{role}, required=\{req})",
+    )
+  }
+  ignore(where_)
+  let joined = field_exprs.join(", ")
+  let base = "@moonkoog.SigSpec::new(\{quoted(name)}, instructions=\{quoted(instructions)}, fields=[\{joined}])"
+  let with_rat = match args.str("rationale") {
+    Some("true") => base + ".with_rationale()"
+    _ => base
+  }
+  "pub fn \{struct_name.to_lower()}_sig() -> @moonkoog.SigSpec {\n  \{with_rat}\n}"
+}
+
+///|
 impl @gen.Generator for Tool with fn generate(_, decls) {
   let specs = []
+  let sig_fns = []
   for decl in decls {
     let found = @attr.under(decl.attrs(), "koog")
     guard found is [first, ..] else { continue }
-    guard decl
-      is Func(owner=None, name~, params~, returns~, is_async~, file~, ..) else {
-      fail("\{at(first, decl.file())}: `#koog.tool` goes on a free function")
-    }
-    for attr in found {
-      specs.push(spec_of(attr, name, params, returns, is_async, file))
+    match @attr.name_of(first) {
+      Some("koog.sig") =>
+        match decl {
+          Struct(name~, fields~, file~, ..) =>
+            for attr in found {
+              sig_fns.push(sig_of(attr, name, fields, file))
+            }
+          _ => fail("\{at(first, decl.file())}: `#koog.sig` goes on a struct")
+        }
+      _ => {
+        guard decl
+          is Func(owner=None, name~, params~, returns~, is_async~, file~, ..) else {
+          fail(
+            "\{at(first, decl.file())}: `#koog.tool` goes on a free function",
+          )
+        }
+        for attr in found {
+          specs.push(spec_of(attr, name, params, returns, is_async, file))
+        }
+      }
     }
   }
-  let source = "pub fn tools() -> Array[@moonkoog.ToolSpec] {\n  [\n" +
+  let mut source = "pub fn tools() -> Array[@moonkoog.ToolSpec] {\n  [\n" +
     specs.join(",\n") +
     "\n  ]\n}"
+  if sig_fns.length() > 0 {
+    source = source + "\n\n" + sig_fns.join("\n\n")
+  }
   @quote.items(source).render()
 }

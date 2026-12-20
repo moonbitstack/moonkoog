@@ -20,6 +20,42 @@ pub fn Summarization::new(
 }
 
 ///|
+/// Expose tunable slots for this middleware (`summarization.max_messages`, `summarization.keep`).
+pub fn Summarization::slots(self : Summarization) -> Array[@agent.TuneSlot] {
+  [
+    @agent.TuneSlot::new(
+      "summarization.max_messages",
+      @agent.SlotKind::Limit,
+      description="Message threshold before summarization triggers",
+      default_value=self.max_messages.to_string(),
+    ),
+    @agent.TuneSlot::new(
+      "summarization.keep",
+      @agent.SlotKind::Limit,
+      description="Newest messages kept verbatim after summarization",
+      default_value=self.keep.to_string(),
+    ),
+  ]
+}
+
+///|
+/// Return a copy updated with any matching patch in `profile`.
+pub fn Summarization::with_profile(
+  self : Summarization,
+  profile : @agent.CompiledProfile,
+) -> Summarization {
+  let max_messages = match profile.get("summarization.max_messages") {
+    Some(p) => p.limit.unwrap_or(self.max_messages)
+    None => self.max_messages
+  }
+  let keep = match profile.get("summarization.keep") {
+    Some(p) => p.limit.unwrap_or(self.keep)
+    None => self.keep
+  }
+  { max_messages, keep, }
+}
+
+///|
 pub extend Summarization with @agent.Middleware::{
   name,
   install,

@@ -12,6 +12,8 @@ import {
 }
 
 // Values
+pub fn adapter_by_name(String) -> &@agent.Adapter
+
 pub let agent_key : @moondi.Key[@agent.Agent]
 
 pub fn agent_module(lifetime? : @moondi.Lifetime) -> @moondi.Module
@@ -20,7 +22,11 @@ pub fn answer_only(name? : String) -> @agent.Strategy
 
 pub fn as_tool(@agent.Agent, name? : String, description? : String) -> @agent.ToolSpec
 
+pub async fn best_of_n(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], Int32, (@agent.Prediction) -> (Double, String?), seed? : Bytes, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, threshold? : Double, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+
 pub fn calculator() -> @agent.ToolSpec
+
+pub async fn chain_of_thought(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, feedback? : String, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
 pub fn chat() -> @agent.Strategy
 
@@ -44,13 +50,28 @@ pub let middleware_key : @moondi.SetKey[&@agent.Middleware]
 
 pub fn middleware_module(&@agent.Middleware) -> @moondi.Module
 
+pub async fn multi_chain_comparison(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], Array[@agent.Prediction], adapter? : &@agent.Adapter, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+
+pub async fn[T, R] parallel_batch(ArrayView[T], async (T) -> R raise @agent.AgentError, concurrency? : Int32) -> Array[R] raise @agent.AgentError
+
 pub fn plan_and_execute(@agent.AgentConfig, limit? : Int32, replan? : Bool) -> @agent.AgentConfig
+
+pub async fn predict(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, feedback? : String, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+
+pub async fn program_of_thought(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], &@agent.CodeRunner, max_steps? : Int32, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
 pub let provider_key : @moondi.Key[&@moonmuse.Provider]
 
 pub fn react(reasoning_prompt? : String, interval? : Int32) -> @agent.Strategy
 
+pub async fn refine(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], Int32, (@agent.Prediction) -> (Double, String?), seed? : Bytes, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, threshold? : Double, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+
+#callsite(autofill(loc))
+pub fn refused_at(String, loc~ : SourceLoc) -> @agent.AgentError
+
 pub fn resolve_agent(@moondi.Scope) -> @agent.Agent raise
+
+pub fn rollout_extra(Map[String, @json.Json], Bytes, Int32) -> Map[String, @json.Json]
 
 pub let saver_key : @moondi.Key[&@moonstate.Saver]
 
@@ -89,15 +110,33 @@ pub using @middleware {type Budget}
 
 pub using @middleware {type BudgetMeter}
 
+pub using @agent {type ChatAdapter}
+
+pub using @agent {type Citation}
+
+pub using @agent {type CompileMeta}
+
+pub using @agent {type CompiledProfile}
+
 pub using @middleware {type ContextEditing}
 
 pub using @middleware {type ContextWorkspace}
+
+pub using @agent {type CustomAdapter}
+
+pub using @agent {type Demo}
 
 pub using @middleware {type EditingStrategy}
 
 pub using @agent {type Event}
 
 pub using @agent {type EventHandler}
+
+pub using @agent {type FieldMedia}
+
+pub using @agent {type FieldRole}
+
+pub using @agent {type FieldSpec}
 
 pub using @middleware {type FileSearch}
 
@@ -108,6 +147,8 @@ pub using @plan {type GoapGoal}
 pub using @middleware {type HarnessMode}
 
 pub using @middleware {type HumanInTheLoop}
+
+pub using @agent {type JsonAdapter}
 
 pub using @agent {type Limits}
 
@@ -129,11 +170,27 @@ pub using @middleware {type Pii}
 
 pub using @middleware {type PiiRule}
 
+pub using @agent {type Prediction}
+
 pub using @agent {type RequestMode}
+
+pub type RewardFn = (@agent.Prediction) -> (Double, String?)
 
 pub using @agent {type RunContext}
 
 pub using @middleware {type ShellTool}
+
+pub using @agent {type SigConstraint}
+
+pub using @agent {type SigSpec}
+
+pub using @agent {type Signature}
+
+pub using @agent {type SlotKind}
+
+pub using @agent {type SlotPatch}
+
+pub using @agent {type SlotTrace}
 
 pub using @agent {type Strategy}
 
@@ -142,6 +199,8 @@ pub using @agent {type Structured}
 pub using @middleware {type Summarization}
 
 pub using @middleware {type TodoList}
+
+pub using @agent {type ToolAdapter}
 
 pub using @middleware {type ToolCallLimit}
 
@@ -155,8 +214,20 @@ pub using @agent {type ToolSpec}
 
 pub using @agent {type Tools}
 
+pub using @agent {type TuneSlot}
+
+pub using @agent {type TwoStepAdapter}
+
 pub using @agent {type Update}
 
+pub using @agent {type XmlAdapter}
+
+pub using @agent {trait Adapter}
+
+pub using @agent {trait CodeRunner}
+
 pub using @agent {trait Middleware}
+
+pub using @agent {trait Tunable}
 
 // Traits

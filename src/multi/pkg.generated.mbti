@@ -18,6 +18,8 @@ pub fn supervisor(@agent.AgentConfig, Array[@agent.Agent], instruction? : String
 
 pub fn swarm(@agent.AgentConfig, Array[@agent.Agent]) -> @agent.AgentConfig
 
+pub fn team_slots(Array[@agent.Agent]) -> Array[@agent.TuneSlot]
+
 // Errors
 
 // Types and methods

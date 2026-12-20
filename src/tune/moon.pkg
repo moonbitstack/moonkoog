@@ -1,0 +1,33 @@
+import {
+  "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonrand",
+  "moonbitstack/mooneval",
+  "moonbitstack/moontest",
+  "moonbitstack/moonopt/spec" @opt_spec,
+  "moonbitstack/moonopt/bo",
+  "moonbitstack/moonopt/mip",
+  "moonbitstack/moonml",
+  "moonbitstack/moonml/linear",
+  "moonbitstack/moonml/neighbors",
+  "moonbitstack/moondl",
+  "moonbitstack/moonrl",
+  "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonvec",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonmuse",
+  "moonbitstack/moonjson",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+}
+
+import {
+  "moonbitstack/moonmuse/fake",
+  "moonbitlang/async",
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "tune_test.mbt": [ "native", "wasm", "js" ] },
+)

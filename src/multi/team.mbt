@@ -181,6 +181,38 @@ fn router_prompt(members : Array[@agent.Agent]) -> String {
 }
 
 ///|
+/// Aggregate hierarchical tunable slot paths (`workers.<name>.instruction`) for a multi-agent team.
+pub fn team_slots(members : Array[@agent.Agent]) -> Array[@agent.TuneSlot] {
+  let out : Array[@agent.TuneSlot] = [
+    @agent.TuneSlot::new(
+      "supervisor.instruction",
+      @agent.SlotKind::Instruction,
+      description="Routing instruction for team supervisor",
+    ),
+  ]
+  for peer in members {
+    let prefix = "workers." + peer.name()
+    out.push(
+      @agent.TuneSlot::new(
+        prefix + ".instruction",
+        @agent.SlotKind::Instruction,
+        description="System instructions for team worker " + peer.name(),
+        default_value=peer.runtime().instructions.unwrap_or(""),
+      ),
+    )
+    out.push(
+      @agent.TuneSlot::new(
+        prefix + ".model",
+        @agent.SlotKind::ModelId,
+        description="Model identifier for team worker " + peer.name(),
+        default_value=peer.model(),
+      ),
+    )
+  }
+  out
+}
+
+///|
 /// The supervisor's turn: read the conversation, name the next agent, and go there.
 async fn supervisor_route(
   runtime : @agent.Runtime,

@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonkoog",
+  "moonbitstack/moonkoog/tune",
+}
+
+pkgtype(kind: "executable")

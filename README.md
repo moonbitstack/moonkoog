@@ -228,6 +228,17 @@ client, as an A2A server and client, and on ACP over stdio.
 | `moonkoog/skills` | A skill listing in the instructions, a skill's body loaded on demand. |
 | `moonkoog/serve` | The Agent Protocol's threads and runs as a `moonasgi.AsgiApp` with `moonhttp/sse` streaming. |
 | `moonkoog/actor` | Async pub/sub `ActorRuntime` over pluggable `ActorTransport`, with `moona2a` message bridging. |
+| `moonkoog/tune` | Optional isolated optimizer subpackage (zero compile cost unless imported): compiles any agent, planner, RAG, or team slot tree into a JSON `CompiledProfile`. |
+
+## Declarative signatures, adapters, and tuning
+
+The lightweight core (`moonkoog` / `moonkoog/agent`) unifies structured calls, multi-sample search, and tunable slots with zero training dependencies:
+
+- **Signatures (`SigSpec`, `Signature`, `#koog.sig`)**: declare `Input`, `Rationale`, and `Output` fields with multimodal `FieldMedia` (`Text`, `Json`, `History`, `Image`, `Audio`, `ToolCalls`, `Citations`, `Code`), inline `SigSpec::parse("history, question -> rationale, answer")`, and runtime constraints lowered into feedback-driven `refine`.
+- **Adapters (`Adapter`)**: pluggable wire-format bridges (`ChatAdapter` with automatic JSON fallback, `XmlAdapter`, `JsonAdapter`, `ToolAdapter`, `TwoStepAdapter`, and `CustomAdapter`).
+- **Inference combinators**: `predict`, `chain_of_thought`, `program_of_thought`, `best_of_n`, `refine`, `multi_chain_comparison`, and `parallel_batch` with deterministic `rollout_id` derivation (`rollout_extra`) so response caches stay collision-free yet reproducible.
+- **Hierarchical slots & traces**: `TuneSlot`, `SlotPatch`, `CompiledProfile` (`save_json`/`load_json`), `Tunable`, and zero-intrusion `middleware::TraceRecorder` across `agent`, `plan` (`planner`/`replanner`), `multi` (`workers.<name>.*`), `rag` (`rag.query`/`rag.limit`), `Summarization`, and `ToolSelection`.
+- **Six-family compiler (`moonkoog/tune`)**: kept strictly isolated from the core runtime so callers loading a `CompiledProfile` never compile `moondl`, `moonrl`, `moonml`, or `moonopt`. Families cover static/KNN few-shot (`LabeledFewShot`, `KnnFewShot`), trace bootstrapping & rule induction (`BootstrapFewShot`, `BootstrapSearch`, `RuleInductionTune`), coordinate & surrogate search with 0-1 token knapsack (`CoordinateTune`, `SurrogateTune`), introspective variance targeting (`IntrospectiveTune`), Pareto reflective evolution with significance gating (`ParetoReflectiveTune`, `EnsembleTune`), and weight distillation / group-relative policy updates (`DistillTune`, `LocalLoraFinetuner`, `PolicyGroupTune`, `JointTune`).
 
 ## Observability
 

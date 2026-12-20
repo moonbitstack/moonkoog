@@ -157,10 +157,11 @@ async test "serve an agent" {
 - Middleware that changes the conversation should return a new request from `wrap_model`, not
   mutate the state: the state is a snapshot, and writes go through the graph.
 
-## Tools from plain functions
+## Tools and signatures from annotations
 
-Put `#koog.tool(description=...)` on a free function and wire `moonbitstack/moonkoog/cmd/tool` as a
-`dev_build` rule: the generator writes `tools()`, ready for `AgentConfig::with_tools`. Parameter
-types become the input schema (a default or an optional type is not required); a `RunContext`
-parameter receives the run's context; a `String` result goes back as text, anything else as JSON.
+Put `#koog.tool(description=...)` on a free function (emits `tools()`) or `#koog.sig(name=..., instructions=...)` on a struct (emits `<name>_sig() -> @moonkoog.SigSpec`), and wire `moonbitstack/moonkoog/cmd/tool` as a `dev_build` rule. Parameter types become the input schema (a default or an optional type is not required); a `RunContext` parameter receives the run's context; a `String` result goes back as text, anything else as JSON.
+
+## Declarative signatures and optimization
+
+Use `@moonkoog.SigSpec::parse("question -> rationale, answer")` with `@moonkoog.ChatAdapter`, `XmlAdapter`, `JsonAdapter`, `ToolAdapter`, `TwoStepAdapter`, or `CustomAdapter`, and compose `predict`, `chain_of_thought`, `program_of_thought`, `best_of_n`, `refine`, `multi_chain_comparison`, and `parallel_batch`. Attach `@middleware.TraceRecorder::new()` to collect `SlotTrace` records, and apply a JSON `CompiledProfile` via `AgentConfig::with_profile` with zero training dependencies. Import `moonbitstack/moonkoog/tune` only when running offline/online compilation (`LabeledFewShot`, `KnnFewShot`, `BootstrapFewShot`, `BootstrapSearch`, `RuleInductionTune`, `CoordinateTune`, `SurrogateTune`, `IntrospectiveTune`, `ParetoReflectiveTune`, `EnsembleTune`, `DistillTune`, `PolicyGroupTune`, `JointTune`).
 

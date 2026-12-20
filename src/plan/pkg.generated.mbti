@@ -21,6 +21,8 @@ pub fn plan_and_execute(@agent.AgentConfig, limit? : Int32, replan? : Bool) -> @
 
 pub let plan_key : String
 
+pub fn plan_slots() -> Array[@agent.TuneSlot]
+
 pub async fn planner(@agent.Runtime, @agent.AgentState, @moonstate.Run, limit~ : Int32) -> Array[@moonstate.Step[@agent.AgentState, @agent.Update]]
 
 pub let planner_node : String

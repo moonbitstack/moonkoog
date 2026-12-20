@@ -19,6 +19,32 @@ pub fn ToolSelection::new(
 }
 
 ///|
+/// Expose tunable slot for max advertised tools (`tool_selection.max_tools`).
+pub fn ToolSelection::slots(self : ToolSelection) -> Array[@agent.TuneSlot] {
+  [
+    @agent.TuneSlot::new(
+      "tool_selection.max_tools",
+      @agent.SlotKind::Limit,
+      description="Maximum number of tools advertised per model call",
+      default_value=self.max_tools.to_string(),
+    ),
+  ]
+}
+
+///|
+/// Return a copy updated with any matching patch in `profile`.
+pub fn ToolSelection::with_profile(
+  self : ToolSelection,
+  profile : @agent.CompiledProfile,
+) -> ToolSelection {
+  let max_tools = match profile.get("tool_selection.max_tools") {
+    Some(p) => p.limit.unwrap_or(self.max_tools)
+    None => self.max_tools
+  }
+  { ..self, max_tools, }
+}
+
+///|
 pub extend ToolSelection with @agent.Middleware::{
   name,
   install,

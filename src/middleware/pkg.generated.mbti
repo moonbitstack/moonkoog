@@ -3,6 +3,7 @@ package "moonbitstack/moonkoog/middleware"
 
 import {
   "moonbitlang/core/json",
+  "moonbitlang/core/ref",
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonmuse",
   "moonbitstack/moonnet/vfs",
@@ -228,6 +229,8 @@ pub async fn Summarization::before_agent(Self, @agent.RunContext) -> Array[@agen
 pub fn Summarization::install(Self, @agent.Tools) -> Unit
 pub fn Summarization::name(Self) -> String
 pub fn Summarization::new(max_messages? : Int32, keep? : Int32) -> Self
+pub fn Summarization::slots(Self) -> Array[@agent.TuneSlot]
+pub fn Summarization::with_profile(Self, @agent.CompiledProfile) -> Self
 pub async fn Summarization::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
 pub async fn Summarization::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
 pub impl @agent.Middleware for Summarization
@@ -280,9 +283,27 @@ pub async fn ToolSelection::before_agent(Self, @agent.RunContext) -> Array[@agen
 pub fn ToolSelection::install(Self, @agent.Tools) -> Unit
 pub fn ToolSelection::name(Self) -> String
 pub fn ToolSelection::new(max_tools? : Int32, always? : Array[String]) -> Self
+pub fn ToolSelection::slots(Self) -> Array[@agent.TuneSlot]
+pub fn ToolSelection::with_profile(Self, @agent.CompiledProfile) -> Self
 pub async fn ToolSelection::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
 pub async fn ToolSelection::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
 pub impl @agent.Middleware for ToolSelection
+
+pub struct TraceRecorder {
+  traces : @ref.Ref[Array[@agent.SlotTrace]]
+  mut active_slot : String
+}
+pub async fn TraceRecorder::after_agent(Self, @agent.RunContext, @agent.AgentState) -> Array[@agent.Update]
+pub async fn TraceRecorder::before_agent(Self, @agent.RunContext) -> Array[@agent.Update]
+pub fn TraceRecorder::clear(Self) -> Unit
+pub fn TraceRecorder::install(Self, @agent.Tools) -> Unit
+pub fn TraceRecorder::name(Self) -> String
+pub fn TraceRecorder::new(slot? : String) -> Self
+pub fn TraceRecorder::records(Self) -> Array[@agent.SlotTrace]
+pub fn TraceRecorder::set_slot(Self, String) -> Unit
+pub async fn TraceRecorder::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
+pub async fn TraceRecorder::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
+pub impl @agent.Middleware for TraceRecorder
 
 // Type aliases
 

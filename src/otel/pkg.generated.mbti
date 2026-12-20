@@ -22,6 +22,7 @@ pub struct Otel {
 }
 pub fn Otel::install(Self, @agent.EventHandler) -> @agent.EventHandler
 pub fn Otel::new(tracer~ : @trace.Tracer, now~ : () -> Int64) -> Self
+pub fn Otel::record_tune_trial(Self, String, Int32, Double, Int32, Double, pareto_rank? : Int32) -> Unit
 
 // Type aliases
 

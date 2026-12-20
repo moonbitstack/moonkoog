@@ -45,6 +45,34 @@ pub fn tool_span_name(tool : String) -> String {
 }
 
 ///|
+/// Record an optimization trial summary onto `tracer` with Pareto frontier attributes.
+pub fn Otel::record_tune_trial(
+  self : Otel,
+  optimizer : String,
+  trial : Int32,
+  score : Double,
+  tokens : Int32,
+  latency_us : Double,
+  pareto_rank~ : Int32 = 0,
+) -> Unit {
+  let attributes : Array[(String, @trace.Value)] = [
+    ("moonkoog.tune.optimizer", @trace.Value::Str(optimizer)),
+    ("moonkoog.tune.trial", @trace.Value::Int(trial.to_int64())),
+    ("moonkoog.tune.score", @trace.Value::Double(score)),
+    ("moonkoog.tune.tokens", @trace.Value::Int(tokens.to_int64())),
+    ("moonkoog.tune.latency_us", @trace.Value::Double(latency_us)),
+    ("moonkoog.tune.pareto_rank", @trace.Value::Int(pareto_rank.to_int64())),
+  ]
+  match self.start("tune_trial " + optimizer, None, attributes) {
+    Some(span) => {
+      span.set_status(@trace.Status::Ok)
+      self.end(span)
+    }
+    None => ()
+  }
+}
+
+///|
 /// Record one event: start, annotate or end the span it belongs to.
 fn Otel::record(self : Otel, event : @agent.Event) -> Unit {
   match event {

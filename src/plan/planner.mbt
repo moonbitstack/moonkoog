@@ -112,15 +112,50 @@ fn strip_numbering(line : StringView) -> String {
 }
 
 ///|
-/// Ask the model to break the run's task into steps.
+/// Declare the tunable slots exposed by plan-and-execute (`planner`, `replanner`).
+pub fn plan_slots() -> Array[@agent.TuneSlot] {
+  [
+    @agent.TuneSlot::new(
+      "planner",
+      @agent.SlotKind::PromptTemplate,
+      description="Task decomposition instructions for the planner node",
+      default_value=planning_prompt("{task}", 12),
+    ),
+    @agent.TuneSlot::new(
+      "replanner",
+      @agent.SlotKind::Instruction,
+      description="Replanning guidance when a step fails",
+      default_value="Replan the remaining steps based on the failure observed.",
+    ),
+  ]
+}
+
+///|
+/// Ask the model to break the run's task into steps, honoring any `"planner"` slot patch.
 async fn ask_steps(
   runtime : @agent.Runtime,
   context : @agent.RunContext,
   task : String,
   limit : Int32,
 ) -> @agent.ModelOutcome {
+  let override_prompt = match runtime.profile {
+    Some(p) =>
+      match p.get("planner") {
+        Some(patch) => patch.instruction
+        None => None
+      }
+    None => None
+  }
+  let prompt = match override_prompt {
+    Some(tpl) if tpl != "" =>
+      tpl.replace(old="{task}", new=task) +
+      "\n(at most " +
+      limit.to_string() +
+      " steps)"
+    _ => planning_prompt(task, limit)
+  }
   let request = @moonmuse.Request::new(runtime.model, [
-    @moonmuse.Message::user(planning_prompt(task, limit)),
+    @moonmuse.Message::user(prompt),
   ])
   @agent.pipeline_model(runtime, context, { request, }, @agent.NoTools)
 }

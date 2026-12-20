@@ -89,6 +89,39 @@ pub fn Rag::new(
 }
 
 ///|
+/// Expose tunable retrieval slots (`rag.query` instruction/label and `rag.limit`).
+pub fn Rag::slots(self : Rag) -> Array[@agent.TuneSlot] {
+  [
+    @agent.TuneSlot::new(
+      "rag.query",
+      @agent.SlotKind::Instruction,
+      description="Label/instruction framing retrieved passages",
+      default_value=self.label,
+    ),
+    @agent.TuneSlot::new(
+      "rag.limit",
+      @agent.SlotKind::Limit,
+      description="Number of passages retrieved per model call",
+      default_value=self.limit.to_string(),
+    ),
+  ]
+}
+
+///|
+/// Return a copy configured with matching patches from `profile`.
+pub fn Rag::with_profile(self : Rag, profile : @agent.CompiledProfile) -> Rag {
+  let label = match profile.get("rag.query") {
+    Some(p) => p.instruction.unwrap_or(self.label)
+    None => self.label
+  }
+  let limit = match profile.get("rag.limit") {
+    Some(p) => p.limit.unwrap_or(self.limit)
+    None => self.limit
+  }
+  { ..self, label, limit, }
+}
+
+///|
 pub extend Rag with @agent.Middleware::{
   name,
   install,

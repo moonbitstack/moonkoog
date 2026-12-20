@@ -91,6 +91,9 @@ pub(all) struct AgentConfig {
   middleware : Array[&Middleware]
   strategy : Strategy?
   structured : Structured?
+  sig : SigSpec?
+  adapter : &Adapter?
+  profile : CompiledProfile?
   events : EventHandler
   exit_tool : String?
   missing_tools : MissingTools
@@ -113,6 +116,9 @@ pub fn AgentConfig::new(
     middleware: [],
     strategy: None,
     structured: None,
+    sig: None,
+    adapter: None,
+    profile: None,
     events: EventHandler::new(),
     exit_tool: None,
     missing_tools: Keep,
@@ -236,7 +242,62 @@ pub fn AgentConfig::with_structured(
   self : AgentConfig,
   structured : Structured,
 ) -> AgentConfig {
-  { ..self, structured: Some(structured), }
+  {
+    ..self,
+    structured: Some(structured),
+    sig: Some(SigSpec::from_structured(structured)),
+  }
+}
+
+///|
+/// A copy attaching a declarative [`SigSpec`].
+pub fn AgentConfig::with_sig(self : AgentConfig, sig : SigSpec) -> AgentConfig {
+  { ..self, sig: Some(sig), }
+}
+
+///|
+/// A copy selecting the wire-format [`Adapter`].
+pub fn AgentConfig::with_adapter(
+  self : AgentConfig,
+  adapter : &Adapter,
+) -> AgentConfig {
+  { ..self, adapter: Some(adapter), }
+}
+
+///|
+/// A copy applying a compiled profile to this agent's tunable slots.
+pub fn AgentConfig::with_profile(
+  self : AgentConfig,
+  profile : CompiledProfile,
+) -> AgentConfig {
+  let slot_patch = match profile.get(self.name) {
+    Some(p) => Some(p)
+    None => profile.get("agent")
+  }
+  let (instructions, model, options, adapter) = match slot_patch {
+    Some(patch) => {
+      let opts = Options::resolve(
+        config=self.options,
+        temperature?=patch.temperature,
+        max_tokens?=patch.max_tokens,
+      )
+      let adp = match patch.adapter {
+        Some(name) => Some(adapter_by_name(name))
+        None => self.adapter
+      }
+      (
+        match patch.instruction {
+          Some(i) => Some(i)
+          None => self.instructions
+        },
+        patch.model.unwrap_or(self.model),
+        opts,
+        adp,
+      )
+    }
+    None => (self.instructions, self.model, self.options, self.adapter)
+  }
+  { ..self, instructions, model, options, adapter, profile: Some(profile), }
 }
 
 ///|
@@ -363,6 +424,9 @@ pub fn create_agent(
     middleware: config.middleware,
     events: config.events,
     structured: config.structured,
+    sig: config.sig,
+    adapter: config.adapter,
+    profile: config.profile,
     chooser: None,
     exit_tool: config.exit_tool,
     missing_tools: config.missing_tools,

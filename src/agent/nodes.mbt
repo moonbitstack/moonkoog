@@ -81,6 +81,10 @@ pub(all) enum NodeKind {
   Turn(mode~ : RequestMode, then~ : String)
   /// Another agent, run as a nested graph over the same conversation.
   Delegate(@moonstate.Graph[AgentState, Update])
+  /// One declarative signature prediction node.
+  Predict(sig~ : SigSpec, adapter~ : String)
+  /// Bounded iterative refinement over a signature with feedback reward.
+  Refine(sig~ : SigSpec, rounds~ : Int32, adapter~ : String)
 }
 
 ///|
