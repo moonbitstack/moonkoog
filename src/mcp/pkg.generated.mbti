@@ -12,7 +12,7 @@ import {
 // Values
 pub let chat_tool : String
 
-pub fn serve(@agent.Agent, name? : String, version? : String) -> @server.Server raise @exceptions.FastMCPError
+pub fn serve(@agent.Agent, name? : String, version? : String) -> @server.Server raise @exceptions.McpError
 
 pub fn text_of(@types.CallToolResult) -> String
 

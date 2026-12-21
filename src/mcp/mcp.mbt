@@ -83,7 +83,7 @@ pub fn serve(
   agent : @agent.Agent,
   name? : String,
   version~ : String = "0.1.0",
-) -> @moonmcp.Server raise @moonmcp.FastMCPError {
+) -> @moonmcp.Server raise @moonmcp.McpError {
   let server = @moonmcp.Server::new(name.unwrap_or(agent.name()), version~)
   server.add_tool(
     @tools.Tool::new(
@@ -105,7 +105,7 @@ pub fn serve(
           ("required", Json::array([Json::string("message")])),
         ]),
       ),
-      run_fn=async fn(args) raise @moonmcp.FastMCPError {
+      run_fn=async fn(args) raise @moonmcp.McpError {
         let message = match args.get("message") {
           Some(String(message)) => message
           _ => ""
