@@ -10,6 +10,8 @@ pub fn all() -> Array[@agent.ToolSpec]
 
 pub fn calculator() -> @agent.ToolSpec
 
+pub fn search_corpus(ArrayView[(String, String)], limit? : Int32) -> @agent.ToolSpec
+
 // Errors
 
 // Types and methods

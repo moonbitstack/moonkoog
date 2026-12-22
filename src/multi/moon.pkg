@@ -14,5 +14,8 @@ import {
 warnings = "-unused_package"
 
 options(
-  targets: { "team_test.mbt": [ "native", "wasm", "js" ] },
+  targets: {
+    "team_test.mbt": [ "native", "wasm", "js" ],
+    "wave8_test.mbt": [ "native", "wasm", "js" ],
+  },
 )

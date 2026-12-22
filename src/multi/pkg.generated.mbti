@@ -8,9 +8,17 @@ import {
 // Values
 pub fn as_tool(@agent.Agent, name? : String, description? : String) -> @agent.ToolSpec
 
+pub fn debate(@agent.AgentConfig, Array[@agent.Agent]) -> @agent.AgentConfig
+
 pub fn handoff_tool(Array[String]) -> @agent.ToolSpec
 
 pub let handoff_tool_name : String
+
+pub fn hierarchical(@agent.AgentConfig, String, Array[@agent.Agent], max_turns? : Int32) -> @agent.AgentConfig
+
+pub fn parallel_fanout(@agent.AgentConfig, Array[@agent.Agent], separator? : String) -> @agent.AgentConfig
+
+pub fn reviewer(@agent.AgentConfig, @agent.Agent, @agent.Agent, accept? : (String) -> Bool, max_rounds? : Int32) -> @agent.AgentConfig
 
 pub let route_node : String
 

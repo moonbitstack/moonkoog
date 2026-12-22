@@ -262,3 +262,155 @@ async fn supervisor_route(
       ]
   }
 }
+
+///|
+/// Hierarchical multi-agent delegation: a top-level supervisor coordinates a
+/// tree of sub-teams or specialist agents sharing the same slot hierarchy.
+pub fn hierarchical(
+  config : @agent.AgentConfig,
+  lead_instruction : String,
+  subteams : Array[@agent.Agent],
+  max_turns~ : Int32 = 12,
+) -> @agent.AgentConfig {
+  supervisor(config, subteams, instruction=lead_instruction, max_turns~)
+}
+
+///|
+/// Static parallel fan-out followed by deterministic synthesis: runs each
+/// `worker` sequentially in isolation and merges their non-empty answers.
+pub fn parallel_fanout(
+  config : @agent.AgentConfig,
+  workers : Array[@agent.Agent],
+  separator~ : String = "\n\n",
+) -> @agent.AgentConfig {
+  guard workers.length() > 0 else {
+    return config.with_strategy(@agent.answer_only())
+  }
+  let merge_node = "fanout_merge"
+  let strategy = @agent.Strategy::new("parallel_fanout")
+    .node(@agent.agent_node, @agent.Start(then=merge_node))
+    .edge(@agent.agent_node, merge_node)
+    .node(merge_node, @agent.Custom(merge_node))
+    .node(@agent.finish_node, @agent.Finish)
+    .edge(merge_node, @agent.finish_node)
+  config
+  .with_node(merge_node, async fn(_runtime, state, _run) {
+    let prompt = state.text()
+    let outputs : Array[String] = []
+    for w in workers {
+      let res = Ok(w.run(prompt)) catch { _ => Err(()) }
+      match res {
+        Ok(ans) => if ans.length() > 0 { outputs.push(ans) }
+        Err(_) => ()
+      }
+    }
+    let joined = outputs.join(separator)
+    [
+      @moonstate.Step::Write(@agent.Answer(joined)),
+      @moonstate.Step::Goto(@agent.finish_node),
+    ]
+  })
+  .with_strategy(strategy)
+}
+
+///|
+/// Generator/Evaluator quality loop (`reviewer`): drafts with `generator` and
+/// critiques with `evaluator` up to `max_rounds` until `accept` returns true.
+pub fn reviewer(
+  config : @agent.AgentConfig,
+  generator : @agent.Agent,
+  evaluator : @agent.Agent,
+  accept~ : (String) -> Bool = fn(critique) {
+    critique.to_upper().contains("PASS") ||
+    critique.to_upper().contains("APPROVE")
+  },
+  max_rounds~ : Int32 = 3,
+) -> @agent.AgentConfig {
+  let loop_node = "review_loop"
+  let strategy = @agent.Strategy::new("reviewer")
+    .node(@agent.agent_node, @agent.Start(then=loop_node))
+    .edge(@agent.agent_node, loop_node)
+    .node(loop_node, @agent.Custom(loop_node))
+    .node(@agent.finish_node, @agent.Finish)
+    .edge(loop_node, @agent.finish_node)
+  config
+  .with_node(loop_node, async fn(_runtime, state, _run) {
+    let mut prompt = state.text()
+    let mut draft = prompt
+    for _round = 0; _round < max_rounds; _round = _round + 1 {
+      let g = Ok(generator.run(prompt)) catch { _ => Err(()) }
+      match g {
+        Ok(ans) => draft = ans
+        Err(_) => break
+      }
+      let ev = Ok(evaluator.run(draft)) catch { _ => Err(()) }
+      match ev {
+        Ok(crit) =>
+          if accept(crit) {
+            break
+          } else {
+            prompt = state.text() + "\n\nRevision feedback:\n" + crit
+          }
+        Err(_) => break
+      }
+    }
+    [
+      @moonstate.Step::Write(@agent.Answer(draft)),
+      @moonstate.Step::Goto(@agent.finish_node),
+    ]
+  })
+  .with_strategy(strategy)
+}
+
+///|
+/// Multi-expert debate consensus: collects answers from all `debaters`, tallies
+/// majority consensus via normalized exact match, and returns the winning answer.
+pub fn debate(
+  config : @agent.AgentConfig,
+  debaters : Array[@agent.Agent],
+) -> @agent.AgentConfig {
+  guard debaters.length() > 0 else {
+    return config.with_strategy(@agent.answer_only())
+  }
+  let judge_node = "debate_vote"
+  let strategy = @agent.Strategy::new("debate")
+    .node(@agent.agent_node, @agent.Start(then=judge_node))
+    .edge(@agent.agent_node, judge_node)
+    .node(judge_node, @agent.Custom(judge_node))
+    .node(@agent.finish_node, @agent.Finish)
+    .edge(judge_node, @agent.finish_node)
+  config
+  .with_node(judge_node, async fn(_runtime, state, _run) {
+    let prompt = state.text()
+    let counts : Map[String, Int32] = Map([])
+    let raw_by_key : Map[String, String] = Map([])
+    let mut winner = ""
+    let mut best_votes = 0
+    for expert in debaters {
+      let res = Ok(expert.run(prompt)) catch { _ => Err(()) }
+      match res {
+        Ok(ans) => {
+          let key = ans.trim().to_lower().to_owned()
+          if key.length() == 0 {
+            continue
+          }
+          let votes = counts.get(key).unwrap_or(0) + 1
+          counts.set(key, votes)
+          if !raw_by_key.contains(key) {
+            raw_by_key.set(key, ans)
+          }
+          if votes > best_votes {
+            best_votes = votes
+            winner = raw_by_key.get(key).unwrap_or(ans)
+          }
+        }
+        Err(_) => ()
+      }
+    }
+    [
+      @moonstate.Step::Write(@agent.Answer(winner)),
+      @moonstate.Step::Goto(@agent.finish_node),
+    ]
+  })
+  .with_strategy(strategy)
+}

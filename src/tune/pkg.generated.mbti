@@ -15,6 +15,8 @@ pub fn case_to_demo(EvalCase, score? : Double) -> @agent.Demo
 
 pub fn cases_to_case_dataset(Array[EvalCase]) -> @dataset.CaseDataset
 
+pub fn compile_from_feedback(@agent.CompiledProfile, Array[EvalCase], Array[EvalCase], (Array[EvalCase], @agent.CompiledProfile) -> @agent.CompiledProfile, (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore) -> (@agent.CompiledProfile, Bool)
+
 pub fn dominates(TrialRecord, TrialRecord) -> Bool
 
 pub fn estimate_demo_tokens(@agent.Demo) -> Int32

@@ -179,3 +179,44 @@ pub fn case_to_demo(c : EvalCase, score~ : Double = 1.0) -> @agent.Demo {
     score~,
   )
 }
+
+///|
+/// Incremental feedback compilation loop: evaluates `baseline`, compiles a
+/// candidate profile over `baseline_cases + feedback_cases`, and promotes the
+/// candidate only if it passes non-regression on `golden_cases`.
+pub fn compile_from_feedback(
+  baseline : @agent.CompiledProfile,
+  feedback_cases : Array[EvalCase],
+  golden_cases : Array[EvalCase],
+  compile_fn : (Array[EvalCase], @agent.CompiledProfile) -> @agent.CompiledProfile,
+  eval_fn : ProfileEval,
+  metric : RichMetric,
+) -> (@agent.CompiledProfile, Bool) {
+  if feedback_cases.length() == 0 {
+    return (baseline, false)
+  }
+  let candidate = compile_fn(feedback_cases, baseline)
+  if golden_cases.length() == 0 {
+    return (candidate, true)
+  }
+  let base_sum = evaluate_profile(
+    golden_cases,
+    baseline,
+    eval_fn,
+    metric,
+    dataset_name="golden_base",
+  )
+  let cand_sum = evaluate_profile(
+    golden_cases,
+    candidate,
+    eval_fn,
+    metric,
+    dataset_name="golden_cand",
+  )
+  let accepted = cand_sum.mean_score >= base_sum.mean_score
+  if accepted {
+    (candidate, true)
+  } else {
+    (baseline, false)
+  }
+}

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonkoog"
 
-version = "0.8.5"
+version = "0.9.0"
 
 readme = "README.md"
 
@@ -42,19 +42,18 @@ keywords = [
   "checkpoint",
   "human-in-the-loop",
   "skills",
-  "moonbit",
 ]
 
 description = "moonkoog — an agent framework for MoonBit: prebuilt agents and strategies over the moonstate graph engine, a middleware pipeline, planning, multi-agent composition, and the protocol adapters that put an agent behind MCP, A2A, ACP and the Agent Protocol."
 
 import {
-  "moonbitstack/moonmuse@0.3.6",
-  "moonbitstack/moonstate@0.2.10",
-  "moonbitstack/moonrag@0.2.9",
-  "moonbitstack/moonmcp@0.3.0",
-  "moonbitstack/moona2a@0.2.8",
-  "moonbitstack/moonacp@0.2.11",
-  "moonbitstack/moonskill@0.2.8",
+  "moonbitstack/moonmuse@0.4.0",
+  "moonbitstack/moonstate@0.3.0",
+  "moonbitstack/moonrag@0.3.0",
+  "moonbitstack/moonmcp@0.3.1",
+  "moonbitstack/moona2a@0.3.0",
+  "moonbitstack/moonacp@0.3.0",
+  "moonbitstack/moonskill@0.3.0",
   "moonbitstack/moontel@0.3.8",
   "moonbitstack/moonjson@0.5.5",
   "moonbitstack/moonasgi@0.14.2",
@@ -67,15 +66,15 @@ import {
   "moonbitstack/moonknob@0.3.1",
   "moonbitstack/moonmodel@0.2.6",
   "moonbitstack/moonrand@0.2.3",
-  "moonbitstack/moondata@0.3.1",
-  "moonbitstack/moonopt@0.2.1",
-  "moonbitstack/moonml@0.2.3",
-  "moonbitstack/mooneval@0.1.3",
+  "moonbitstack/moondata@0.3.2",
+  "moonbitstack/moonopt@0.2.2",
+  "moonbitstack/moonml@0.3.0",
+  "moonbitstack/mooneval@0.2.0",
   "moonbitstack/moontest@0.1.3",
-  "moonbitstack/moondl@0.2.2",
-  "moonbitstack/moonrl@0.2.2",
-  "moonbitstack/moonjax@0.2.1",
-  "moonbitstack/moonvec@0.2.4",
+  "moonbitstack/moondl@0.3.0",
+  "moonbitstack/moonrl@0.3.0",
+  "moonbitstack/moonjax@0.3.0",
+  "moonbitstack/moonvec@0.2.5",
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
