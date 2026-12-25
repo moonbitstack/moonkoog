@@ -1,8 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonkoog/plan"
 
 import {
   "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonmind/goap",
   "moonbitstack/moonstate",
 }
 
@@ -30,6 +31,8 @@ pub let planner_node : String
 pub fn planning_prompt(String, Int32) -> String
 
 pub fn[S : Eq + Hash] search(Array[GoapAction[S]], S, GoapGoal[S]) -> Array[String]?
+
+pub fn search_flag_world(Array[@goap.GoapAction], @goap.WorldState, @goap.GoapGoal, max_expansions? : Int32) -> Array[String]?
 
 pub fn step(@agent.Runtime, @agent.AgentState, @moonstate.Run) -> Array[@moonstate.Step[@agent.AgentState, @agent.Update]]
 

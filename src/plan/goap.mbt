@@ -111,3 +111,14 @@ pub fn[S : Eq + Hash] search(
   }
   None
 }
+
+///|
+/// Delegate boolean flag-world GOAP A* planning to `moonmind/goap.GoapPlanner`.
+pub fn search_flag_world(
+  actions : Array[@goap.GoapAction],
+  start : @goap.WorldState,
+  goal : @goap.GoapGoal,
+  max_expansions~ : Int32 = 1024,
+) -> Array[String]? {
+  @goap.GoapPlanner::new(max_expansions~).plan(start, actions, goal)
+}

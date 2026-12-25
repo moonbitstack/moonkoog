@@ -1,5 +1,6 @@
 import {
   "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonmind/goap",
   "moonbitstack/moonmuse",
   "moonbitstack/moonstate",
   "moonbitstack/moonjson",
@@ -7,6 +8,7 @@ import {
 
 import {
   "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonmind/goap",
   "moonbitstack/moonmuse",
   "moonbitstack/moonmuse/fake",
   "moonbitlang/async",
