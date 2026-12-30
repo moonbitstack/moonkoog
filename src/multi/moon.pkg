@@ -15,6 +15,7 @@ warnings = "-unused_package"
 
 options(
   targets: {
+    "handoff_test.mbt": [ "native", "wasm", "js" ],
     "team_test.mbt": [ "native", "wasm", "js" ],
     "wave8_test.mbt": [ "native", "wasm", "js" ],
   },

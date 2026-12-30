@@ -1,4 +1,20 @@
 ///|
+/// Internal 8-dim normalized projection used only for the local LoRA smoke step.
+fn feature_vec(text : String) -> Array[Double] {
+  let vec = Array::make(8, 0.0)
+  for i, ch in text {
+    let bucket = (ch.to_int() + i) % 8
+    vec[bucket] = vec[bucket] + 1.0
+  }
+  let mut norm = 0.0
+  for v in vec {
+    norm = norm + v * v
+  }
+  let denom = if norm > 0.0 { @math.pow(norm, 0.5) } else { 1.0 }
+  vec.map(v => v / denom)
+}
+
+///|
 /// Family 6: Local LoRA/adapter finetuner backed by `@moondl` (`Linear` + `AdamW` + `train_step`).
 pub struct LocalLoraFinetuner {
   lr : Double
@@ -41,7 +57,7 @@ pub impl Finetuner for LocalLoraFinetuner with fn finetune(
       let count = if demos.length() > 0 { demos.length() } else { 1 }
       for i in 0..<count {
         let emb = if i < demos.length() {
-          text_embedding(@moonjson.dumps(demos[i].to_json()))
+          feature_vec(@moonjson.dumps(demos[i].to_json()))
         } else {
           Array::make(8, 0.0)
         }

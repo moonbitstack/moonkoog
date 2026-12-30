@@ -10,6 +10,7 @@ import {
   "moonbitstack/moondate",
   "moonbitstack/moonnet/vfs",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
   "moonbitlang/core/env",
@@ -31,5 +32,8 @@ import {
 warnings = "-29"
 
 options(
-  targets: { "middleware_test.mbt": [ "native", "wasm", "js" ] },
+  targets: {
+    "guardrail_test.mbt": [ "native", "wasm", "js" ],
+    "middleware_test.mbt": [ "native", "wasm", "js" ],
+  },
 )

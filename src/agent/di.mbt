@@ -72,15 +72,21 @@ pub fn agent_module(
 
 ///|
 /// Contribute a [`ToolSpec`] to [`tools_key`] via `@moondi` set multibinding.
-pub fn tool_module(spec : ToolSpec) -> @moondi.Module {
-  @moondi.Module::new().into_set(tools_key, _ => spec)
+pub fn tool_module(
+  spec : ToolSpec,
+  lifetime~ : @moondi.Lifetime = @moondi.Lifetime::Singleton,
+) -> @moondi.Module {
+  @moondi.Module::new().into_set(tools_key, _ => spec, lifetime~)
 }
 
 ///|
 /// Contribute a [`Middleware`] to [`middleware_key`] via `@moondi` set
 /// multibinding.
-pub fn middleware_module(mw : &Middleware) -> @moondi.Module {
-  @moondi.Module::new().into_set(middleware_key, _ => mw)
+pub fn middleware_module(
+  mw : &Middleware,
+  lifetime~ : @moondi.Lifetime = @moondi.Lifetime::Singleton,
+) -> @moondi.Module {
+  @moondi.Module::new().into_set(middleware_key, _ => mw, lifetime~)
 }
 
 ///|

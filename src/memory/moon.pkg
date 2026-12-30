@@ -1,0 +1,19 @@
+import {
+  "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonrag",
+  "moonbitstack/moonpgq",
+  "moonbitstack/moonpgq/memory" @pgq_mem,
+  "moonbitstack/moonpgq/cypher",
+  "moonbitstack/moonjson",
+  "moonbitlang/core/debug",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "memory_test.mbt": [ "native", "wasm", "js" ] },
+)

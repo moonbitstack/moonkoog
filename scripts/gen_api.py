@@ -26,6 +26,7 @@ MODULE = "moonbitstack/moonkoog"
 ORDER = [
     "",
     "agent",
+    "memory",
     "middleware",
     "plan",
     "multi",
@@ -38,11 +39,14 @@ ORDER = [
     "rag",
     "skills",
     "serve",
+    "tune",
+    "laws",
 ]
 
 PACKAGE_TITLES = {
     "": "The facade",
     "agent": "The agent",
+    "memory": "Memory",
     "middleware": "Middleware",
     "plan": "Planning",
     "multi": "Teams",
@@ -55,14 +59,17 @@ PACKAGE_TITLES = {
     "rag": "Retrieval",
     "skills": "Skills",
     "serve": "Agent Protocol",
+    "tune": "Tune",
+    "laws": "Laws",
 }
 
 PACKAGE_NOTES = {
     "": "What importing the module root gives you: the agent, the built-in middleware, the planner, the team builder and the shipped tools, all re-exported from the package that owns them.",
     "agent": "The run itself: the state a graph checkpoints, the strategy that decides which node runs, the middleware chain around each model and tool call, and the events a run reports.",
+    "memory": "Three-tier unified memory: working sliding window, episodic RAG via moonrag, and bi-temporal POLE+O ContextGraph over moonpgq.",
     "middleware": "The built-in pipeline. Each one wraps the model call, the tool call, or both.",
-    "plan": "Goal-oriented search over world states, and the plan-and-execute strategy.",
-    "multi": "Agents as nodes of one graph: handovers, a swarm that follows them, and a supervisor that chooses.",
+    "plan": "Goal-oriented search over world states, plan-and-execute, and LATS tree search over moonmind/mcts.",
+    "multi": "Agents as nodes of one graph: typed handoffs, a swarm that follows them, and a supervisor that chooses.",
     "actor": "Topic-based async actor runtime with pluggable transport and moona2a envelope bridging.",
     "otel": "A run as GenAI spans.",
     "tools": "The tools this module ships.",
@@ -72,6 +79,8 @@ PACKAGE_NOTES = {
     "rag": "Retrieval as a tool, and retrieval as middleware.",
     "skills": "Progressive loading of skill documents.",
     "serve": "The Agent Protocol's threads and runs as a pure moonasgi.AsgiApp with moonhttp/sse streaming.",
+    "tune": "Isolated trajectory compilation, few-shot selection, Bayesian/MIPROv2 search, TextGrad, and reflective Pareto evolution.",
+    "laws": "Formally proved Z3 invariants for budgets, bi-temporal memory intervals, LATS, guardrails, and profiles.",
 }
 
 
@@ -260,6 +269,10 @@ def main() -> int:
             continue
         packages += 1
         docs = read_sources(directory)
+        if name == "":
+            for sub in ("agent", "middleware", "plan", "multi", "tools"):
+                for k, v in read_sources(package_dir(sub)).items():
+                    docs.setdefault(k, v)
         anchor = name.replace("/", "-") or "root"
         title = PACKAGE_TITLES.get(name, name)
         path = MODULE if name == "" else f"{MODULE}/{name}"

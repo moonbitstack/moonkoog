@@ -194,3 +194,102 @@ fn read_optional_string(
     Some(_) => raise @json.JsonDecodeError((path.add_key(key), "want a string"))
   }
 }
+
+///|
+/// What to do with the tool calls and results a conversation already carries when the agent
+/// reading it does not offer those tools.
+pub(all) enum MissingTools {
+  /// Leave the conversation as it is.
+  Keep
+  /// Rewrite the parts that name a tool this agent does not have.
+  Convert
+  /// Rewrite every tool call and result, whether the tool exists or not.
+  ConvertAll
+}
+
+///|
+/// The text a converted call becomes: the id, the tool and the arguments it was given.
+fn missing_call_text(id : String, name : String, args : Json) -> String {
+  "{\"tool_call_id\":" +
+  @moonjson.dumps(Json::string(id)) +
+  ",\"tool_name\":" +
+  @moonjson.dumps(Json::string(name)) +
+  ",\"tool_args\":" +
+  @moonjson.dumps(args) +
+  "}"
+}
+
+///|
+/// The text a converted result becomes.
+fn missing_result_text(id : String, name : String?, content : String) -> String {
+  let head = "{\"tool_call_id\":" + @moonjson.dumps(Json::string(id))
+  let body = match name {
+    Some(name) => ",\"tool_name\":" + @moonjson.dumps(Json::string(name))
+    None => ""
+  }
+  head +
+  body +
+  ",\"tool_result\":" +
+  @moonjson.dumps(Json::string(content)) +
+  "}"
+}
+
+///|
+/// Rewrite tool call and result parts naming tools absent from `known`.
+pub fn convert_missing_tools(
+  messages : Array[@moonmuse.Message],
+  known : Array[String],
+  policy : MissingTools,
+) -> Array[@moonmuse.Message] {
+  if policy is Keep {
+    return messages
+  }
+  let names : Map[String, String] = Map([])
+  for message in messages {
+    for part in message.parts {
+      match part {
+        @moonmuse.Part::Call(id~, name~, ..) => names[id] = name
+        _ => ()
+      }
+    }
+  }
+  let converted : Array[@moonmuse.Message] = []
+  for message in messages {
+    let parts : Array[@moonmuse.Part] = []
+    let mut changed = false
+    for part in message.parts {
+      match part {
+        @moonmuse.Part::Call(id~, name~, args~) =>
+          if policy is ConvertAll || !known.contains(name) {
+            parts.push(@moonmuse.Part::Text(missing_call_text(id, name, args)))
+            changed = true
+          } else {
+            parts.push(part)
+          }
+        @moonmuse.Part::Result(id~, content~, ..) => {
+          let gone = match names.get(id) {
+            Some(name) => !known.contains(name)
+            None => true
+          }
+          if policy is ConvertAll || gone {
+            parts.push(
+              @moonmuse.Part::Text(
+                missing_result_text(id, names.get(id), content),
+              ),
+            )
+            changed = true
+          } else {
+            parts.push(part)
+          }
+        }
+        _ => parts.push(part)
+      }
+    }
+    if changed {
+      converted.push(@moonmuse.Message::new(message.role, parts))
+    } else {
+      converted.push(message)
+    }
+  }
+  converted
+}

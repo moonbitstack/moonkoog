@@ -4,6 +4,7 @@ package "moonbitstack/moonkoog/plan"
 import {
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonmind/goap",
+  "moonbitstack/moonmind/mcts",
   "moonbitstack/moonstate",
 }
 
@@ -56,6 +57,26 @@ pub(all) struct GoapGoal[S] {
   estimate : (S) -> Double
 }
 pub fn[S] GoapGoal::new(reached~ : (S) -> Bool, estimate? : (S) -> Double) -> Self[S]
+
+pub(all) struct LatsConfig {
+  c_uct : Double
+  iterations : Int32
+  rollout_limit : Int32
+  seed : UInt64
+}
+pub fn LatsConfig::new(c_uct? : Double, iterations? : Int32, rollout_limit? : Int32, seed? : UInt64) -> Self
+
+pub struct LatsPlanner {
+  config : LatsConfig
+}
+pub fn LatsPlanner::new(config? : LatsConfig) -> Self
+pub fn[S : @mcts.GameState] LatsPlanner::search(Self, S) -> LatsResult
+pub fn LatsPlanner::slots(Self) -> Array[@agent.TuneSlot]
+
+pub(all) struct LatsResult {
+  action : Int32?
+  iterations : Int32
+}
 
 // Type aliases
 

@@ -67,7 +67,7 @@ pub fn TuneConfig::new() -> TuneConfig {
 }
 
 ///|
-/// Resolve overrides via `@moonknob.Merge`.
+/// Resolve overrides via `@moonknob.Merge` with optional conflict handler.
 pub fn TuneConfig::resolve(
   config? : TuneConfig,
   max_trials? : Int32,
@@ -78,10 +78,11 @@ pub fn TuneConfig::resolve(
   alpha? : Double,
   min_gain? : Double,
   wins~ : @moonknob.Wins = @moonknob.Wins::Extra,
+  clash? : @moonknob.OnClash[TuneConfig],
 ) -> TuneConfig {
   let base = config.unwrap_or(TuneConfig::new())
   let m = @moonknob.Merge::new(wins)
-  {
+  let merged : TuneConfig = {
     intensity: base.intensity,
     max_trials: m.pick("max_trials", base.max_trials, max_trials),
     max_demos: m.pick("max_demos", base.max_demos, max_demos),
@@ -90,6 +91,10 @@ pub fn TuneConfig::resolve(
     seed: m.pick("seed", base.seed, seed),
     alpha: m.pick("alpha", base.alpha, alpha),
     min_gain: m.pick("min_gain", base.min_gain, min_gain),
+  }
+  match clash {
+    Some(on_clash) => m.settle(on_clash, base, merged, "TuneConfig::resolve")
+    None => merged
   }
 }
 
@@ -279,18 +284,6 @@ pub fn seed_bytes(seed : UInt64) -> Bytes {
     x = x >> 8
   }
   Bytes::from_array(out)
-}
-
-///|
-/// Estimate the prompt token count of a demonstration conservatively.
-pub fn estimate_demo_tokens(demo : @agent.Demo) -> Int32 {
-  let s = @moonjson.dumps(demo.to_json())
-  let approx = s.length() / 4
-  if approx < 1 {
-    1
-  } else {
-    approx
-  }
 }
 
 ///|

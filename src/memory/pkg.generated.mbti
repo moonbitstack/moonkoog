@@ -1,0 +1,106 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonkoog/memory"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonpgq",
+  "moonbitstack/moonpgq/cypher",
+  "moonbitstack/moonrag",
+}
+
+// Values
+pub fn extract_facts(String) -> Array[FactTriple]
+
+// Errors
+
+// Types and methods
+pub struct ContextGraph {
+  store : @moonbitstack/moonpgq/memory.Store
+  facts : Array[TemporalFact]
+  mut next_edge : Int64
+}
+pub fn ContextGraph::assert_fact(Self, String, PoleKind, String, String, PoleKind, Int64) -> TemporalFact
+pub fn ContextGraph::counts(Self) -> (Int32, Int32)
+pub fn ContextGraph::facts_at(Self, Int64, subject? : String) -> Array[TemporalFact]
+pub fn ContextGraph::name(Self) -> String
+pub fn ContextGraph::new() -> Self
+pub fn ContextGraph::query(Self, StringView) -> @cypher.Table raise @moonpgq.Refused
+pub fn ContextGraph::recall(Self, String, Int32, Int64) -> Array[MemoryItem]
+pub fn ContextGraph::remember(Self, MemoryItem) -> Unit
+pub impl MemoryTier for ContextGraph
+
+pub struct EpisodicMemory {
+  index : @moonrag.Bm25Index
+  by_id : Map[String, MemoryItem]
+}
+pub fn EpisodicMemory::name(Self) -> String
+pub fn EpisodicMemory::new() -> Self
+pub fn EpisodicMemory::recall(Self, String, Int32, Int64) -> Array[MemoryItem]
+pub fn EpisodicMemory::remember(Self, MemoryItem) -> Unit
+pub impl MemoryTier for EpisodicMemory
+
+pub(all) struct FactTriple {
+  subject : String
+  subject_kind : PoleKind
+  relation : String
+  object : String
+  object_kind : PoleKind
+}
+
+pub(all) struct MemoryItem {
+  id : String
+  content : String
+  tier : String
+  timestamp : Int64
+  score : Double
+  meta : Map[String, String]
+}
+pub fn MemoryItem::new(String, String, tier? : String, timestamp? : Int64, score? : Double, meta? : Map[String, String]) -> Self
+
+pub struct MemoryManager {
+  tiers : Array[&MemoryTier]
+}
+pub fn MemoryManager::new(Array[&MemoryTier]) -> Self
+pub fn MemoryManager::recall(Self, String, limit? : Int32, as_of? : Int64) -> Array[MemoryItem]
+pub fn MemoryManager::remember(Self, MemoryItem) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PoleKind {
+  Person
+  Object
+  Location
+  Event
+  Observation
+}
+pub fn PoleKind::label(Self) -> String
+
+pub(all) struct TemporalFact {
+  subject : String
+  subject_kind : PoleKind
+  relation : String
+  object : String
+  object_kind : PoleKind
+  valid_from : Int64
+  valid_until : Int64?
+  edge_id : @moonpgq.Value
+}
+pub fn TemporalFact::active_at(Self, Int64) -> Bool
+
+pub struct WorkingMemory {
+  max_items : Int32
+  items : Array[MemoryItem]
+}
+pub fn WorkingMemory::name(Self) -> String
+pub fn WorkingMemory::new(max_items? : Int32) -> Self
+pub fn WorkingMemory::recall(Self, String, Int32, Int64) -> Array[MemoryItem]
+pub fn WorkingMemory::remember(Self, MemoryItem) -> Unit
+pub impl MemoryTier for WorkingMemory
+
+// Type aliases
+
+// Traits
+pub(open) trait MemoryTier {
+  fn name(Self) -> String
+  fn remember(Self, MemoryItem) -> Unit
+  fn recall(Self, String, Int32, Int64) -> Array[MemoryItem]
+}

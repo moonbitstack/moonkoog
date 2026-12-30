@@ -2,6 +2,7 @@
 package "moonbitstack/moonkoog/multi"
 
 import {
+  "moonbitlang/core/json",
   "moonbitstack/moonkoog/agent",
 }
 
@@ -28,9 +29,24 @@ pub fn swarm(@agent.AgentConfig, Array[@agent.Agent]) -> @agent.AgentConfig
 
 pub fn team_slots(Array[@agent.Agent]) -> Array[@agent.TuneSlot]
 
+pub fn[P] typed_handoff_tool(Handoff[P], (P) -> String, tool_name? : String) -> @agent.ToolSpec
+
 // Errors
 
 // Types and methods
+pub struct Handoff[P] {
+  descriptor : HandoffDescriptor
+  decode : (@json.Json) -> P raise @agent.AgentError
+}
+pub fn[P] Handoff::new(String, String, @json.Json, (@json.Json) -> P raise @agent.AgentError) -> Self[P]
+pub fn[P] Handoff::target(Self[P]) -> String
+
+pub(all) struct HandoffDescriptor {
+  target : String
+  description : String
+  schema : @json.Json
+}
+pub fn HandoffDescriptor::new(String, String, @json.Json) -> Self
 
 // Type aliases
 

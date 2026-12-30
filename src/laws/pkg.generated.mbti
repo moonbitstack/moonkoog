@@ -10,7 +10,23 @@ pub fn clamp_demo_count(Int32, Int32) -> Int32
 
 pub fn clamp_turn_limit(Int32, Int32) -> Int32
 
+pub fn close_fact_until(Int32, Int32) -> Int32
+
+pub fn interval_contains(Int32, Int32, Int32) -> Bool
+
+pub fn intervals_disjoint(Int32, Int32, Int32) -> Bool
+
+pub fn knapsack_budget_safe(Int32, Int32, Int32) -> Int32
+
+pub fn lats_visit_step(Int32) -> Int32
+
 pub fn mailbox_pending_bounded(Int32, Int32) -> Int32
+
+pub fn merge_slot_bound(Int32, Int32, Int32) -> Int32
+
+pub fn pareto_irreflexive(Int32, Int32) -> Bool
+
+pub fn tool_calls_after_tripwire(Int32, Bool, Int32) -> Int32
 
 // Errors
 

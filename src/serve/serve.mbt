@@ -193,7 +193,7 @@ fn parse_json_body(raw : Bytes) -> Json? {
     return None
   }
   let text = @utf8.decode(raw) catch { _ => return None }
-  let parsed = @moonjson.loads(text, @moonjson.strict) catch {
+  let parsed = @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => return None
   }
   Some(parsed)

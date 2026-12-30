@@ -16,31 +16,6 @@ pub fn cases_to_case_dataset(cases : Array[EvalCase]) -> @dataset.CaseDataset {
 }
 
 ///|
-/// Split `tune.EvalCase` items into `(train, val)` folds via `@moondata/split.k_fold`.
-pub fn split_cases_kfold(
-  cases : Array[EvalCase],
-  n_splits~ : Int32 = 3,
-  seed~ : UInt64 = 42UL,
-) -> Array[(Array[EvalCase], Array[EvalCase])] {
-  let folds = @split.k_fold(cases.length(), n_splits~, shuffle=true, seed~) catch {
-    _ => return [(cases.copy(), [])]
-  }
-  let out : Array[(Array[EvalCase], Array[EvalCase])] = []
-  for f in folds {
-    let tr : Array[EvalCase] = []
-    let va : Array[EvalCase] = []
-    for i in f.train {
-      tr.push(cases[i])
-    }
-    for i in f.val {
-      va.push(cases[i])
-    }
-    out.push((tr, va))
-  }
-  out
-}
-
-///|
 /// Convert optimizer trial records into the shared `@moondata/dataset.TrajectoryDataset`.
 pub fn trials_to_trajectory_dataset(
   trials : Array[TrialRecord],

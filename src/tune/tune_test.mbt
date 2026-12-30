@@ -108,17 +108,35 @@ test "SigSpec parse, adapters, and zero-tune CompiledProfile roundtrip" {
 }
 
 ///|
-test "all six optimizer families improve score over baseline" {
+struct TestEmbedder {}
+
+///|
+impl @moonrag.Embedder for TestEmbedder with fn embed(_self, texts) {
+  let out : Array[Array[Double]] = []
+  for text in texts {
+    let vec = Array::make(8, 0.0)
+    for i, ch in text {
+      let bucket = (ch.to_int() + i) % 8
+      vec[bucket] = vec[bucket] + 1.0
+    }
+    out.push(vec)
+  }
+  out
+}
+
+///|
+async test "all optimizer families including KnnFewShot and TextGrad improve score over baseline" {
   let cases = demo_cases()
   let slots = qa_slots()
   let cfg = @tune.TuneConfig::preset(@tune.TuneIntensity::Light)
 
-  // Family 1: LabeledFewShot + KnnFewShot
+  // Family 1: LabeledFewShot + KnnFewShot (with @moonrag.Embedder + @moonvec/index.Hnsw)
   let r1 = @tune.LabeledFewShot::new(k=2).compile(
     slots, cases, cases, mock_eval, exact_metric, cfg,
   )
   assert_true(r1.best_score > r1.baseline_score)
   let knn = @tune.KnnFewShot::new(
+    TestEmbedder::{ },
     k=2,
     demos=cases.map(c => @tune.case_to_demo(c)),
   )
@@ -148,11 +166,16 @@ test "all six optimizer families improve score over baseline" {
   )
   assert_true(r3b.best_score > r3b.baseline_score)
 
-  // Family 4: IntrospectiveTune
+  // Family 4: IntrospectiveTune + TextGradTune
   let r4 = @tune.IntrospectiveTune::new().compile(
     slots, cases, cases, mock_eval, exact_metric, cfg,
   )
   assert_true(r4.best_score > r4.baseline_score)
+  let r4b = @tune.TextGradTune::new(steps=2, momentum=2).compile(
+    slots, cases, cases, mock_eval, exact_metric, cfg,
+  )
+  assert_true(r4b.best_score > r4b.baseline_score)
+  assert_eq(r4b.profile.meta.optimizer, "textgrad")
 
   // Family 5: ParetoReflectiveTune + EnsembleTune
   let r5 = @tune.ParetoReflectiveTune::new(mutations=3).compile(
@@ -269,13 +292,10 @@ async test "multi-turn moonstate tool graph applies CompiledProfile for uplift" 
 }
 
 ///|
-test "tune bridges moondata CaseDataset, TrajectoryDataset, k_fold and GRPO advantages" {
+test "tune bridges moondata CaseDataset, TrajectoryDataset and GRPO advantages" {
   let cases = demo_cases()
   let ds = @tune.cases_to_case_dataset(cases)
   assert_eq(ds.length(), cases.length())
-  let splits = @tune.split_cases_kfold(cases, n_splits=2, seed=7UL)
-  assert_eq(splits.length(), 2)
-  assert_eq(splits[0].0.length() + splits[0].1.length(), cases.length())
 
   let adv = @tune.PolicyGroupTune::new().advantages([1.0, 2.0, 3.0, 4.0])
   let mut sum = 0.0

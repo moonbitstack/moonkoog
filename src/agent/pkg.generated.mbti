@@ -66,7 +66,7 @@ pub fn merge(AgentState, Update) -> AgentState
 
 pub let middleware_key : @moondi.SetKey[&Middleware]
 
-pub fn middleware_module(&Middleware) -> @moondi.Module
+pub fn middleware_module(&Middleware, lifetime? : @moondi.Lifetime) -> @moondi.Module
 
 pub let model_node : String
 
@@ -111,6 +111,8 @@ pub async fn refine(&@moonmuse.Provider, String, SigSpec, Map[String, @json.Json
 #callsite(autofill(loc))
 pub fn refused_at(String, loc~ : SourceLoc) -> AgentError
 
+pub fn request_fingerprint(@moonmuse.Request) -> String
+
 pub fn resolve_agent(@moondi.Scope) -> Agent raise
 
 pub fn role_code(@moonmuse.Role) -> String
@@ -129,7 +131,7 @@ pub let store_key : @moondi.Key[&@moonstate.Store]
 
 pub fn structured_output(name? : String) -> Strategy
 
-pub fn tool_module(ToolSpec) -> @moondi.Module
+pub fn tool_module(ToolSpec, lifetime? : @moondi.Lifetime) -> @moondi.Module
 
 pub fn[T : @json.ToJson] tool_result(T) -> String
 
@@ -164,6 +166,18 @@ pub fn Agent::runtime(Self) -> Runtime
 pub async fn Agent::state(Self, String) -> @moonstate.Snapshot[AgentState]? raise AgentError
 pub fn Agent::strategy_name(Self) -> String
 pub async fn Agent::stream(Self, String, (Event) -> Unit, thread? : String) -> String raise AgentError
+
+pub struct AgentCassette {
+  turns : Array[CassetteTurn]
+  mut cursor : Int32
+  mode : CassetteMode
+}
+pub fn AgentCassette::into_replay(Self) -> Self
+pub fn AgentCassette::length(Self) -> Int32
+pub fn AgentCassette::new(mode? : CassetteMode, turns? : Array[CassetteTurn]) -> Self
+pub fn AgentCassette::record(Self, @moonmuse.Request, @moonmuse.Reply) -> Unit
+pub fn AgentCassette::replay_next(Self, @moonmuse.Request) -> @moonmuse.Reply?
+pub fn AgentCassette::rewind(Self) -> Unit
 
 pub(all) struct AgentConfig {
   name : String
@@ -219,6 +233,28 @@ pub fn AgentState::with_messages(Self, Array[@moonmuse.Message]) -> Self
 pub impl @json.FromJson for AgentState
 pub impl @json.ToJson for AgentState
 
+#derive(Eq, @debug.Debug)
+pub(all) enum CassetteMode {
+  Record
+  Replay
+}
+
+pub struct CassetteProvider {
+  inner : &@moonmuse.Provider
+  cassette : AgentCassette
+}
+pub async fn CassetteProvider::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
+pub async fn CassetteProvider::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
+pub async fn CassetteProvider::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
+pub fn CassetteProvider::new(&@moonmuse.Provider, AgentCassette) -> Self
+pub async fn CassetteProvider::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
+pub impl @moonmuse.Provider for CassetteProvider
+
+pub(all) struct CassetteTurn {
+  fingerprint : String
+  reply : @moonmuse.Reply
+}
+
 pub struct ChatAdapter {
   fallback_json : Bool
 }
@@ -261,6 +297,7 @@ pub fn CompiledProfile::get(Self, String) -> SlotPatch?
 pub fn CompiledProfile::load_json(String) -> Self raise AgentError
 pub fn CompiledProfile::merge(Self, Self) -> Self
 pub fn CompiledProfile::new(Map[String, SlotPatch], meta? : CompileMeta) -> Self
+pub fn CompiledProfile::remap_prefix(Self, String, String) -> Self
 pub fn CompiledProfile::save_json(Self) -> String
 pub fn CompiledProfile::with_slot(Self, String, SlotPatch) -> Self
 
@@ -415,7 +452,7 @@ pub(all) struct Limits {
   steps : Int32
 }
 pub fn Limits::new() -> Self
-pub fn Limits::resolve(config? : Self, iterations? : Int32, tool_calls? : Int32, steps? : Int32, wins? : @moonknob.Wins) -> Self
+pub fn Limits::resolve(config? : Self, iterations? : Int32, tool_calls? : Int32, steps? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self]) -> Self
 pub fn Limits::with_iterations(Self, Int32) -> Self
 pub fn Limits::with_steps(Self, Int32) -> Self
 pub fn Limits::with_tool_calls(Self, Int32) -> Self
@@ -466,7 +503,7 @@ pub(all) struct Options {
   stop : Array[String]
   extra : Map[String, @json.Json]
 }
-pub fn Options::resolve(config? : Self, temperature? : Double, max_tokens? : Int32, choice? : @moonmuse.ToolChoice, stop? : Array[String], extra? : Map[String, @json.Json], wins? : @moonknob.Wins) -> Self
+pub fn Options::resolve(config? : Self, temperature? : Double, max_tokens? : Int32, choice? : @moonmuse.ToolChoice, stop? : Array[String], extra? : Map[String, @json.Json], wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self]) -> Self
 
 pub struct Passthrough {
   label : String

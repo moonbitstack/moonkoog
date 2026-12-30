@@ -110,6 +110,18 @@ pub fn is_significant_gain(
 }
 
 ///|
+/// Internal conservative token cost estimate for knapsack packing.
+fn demo_cost(demo : @agent.Demo) -> Int32 {
+  let s = @moonjson.dumps(demo.to_json())
+  let approx = s.length() / 4
+  if approx < 1 {
+    1
+  } else {
+    approx
+  }
+}
+
+///|
 /// Select the highest-value subset of `demos` fitting inside `token_budget` using exact
 /// 0-1 knapsack MILP via `@moonopt/mip.solve_mip`.
 pub fn select_budgeted_demos(
@@ -131,7 +143,7 @@ pub fn select_budgeted_demos(
       kind=@opt_spec.VarKind::Binary,
     )
     model.set_obj_coeff(vid, demo.score)
-    token_terms.push((vid, estimate_demo_tokens(demo).to_double()))
+    token_terms.push((vid, demo_cost(demo).to_double()))
     count_terms.push((vid, 1.0))
   }
   model.add_constraint(
@@ -161,7 +173,7 @@ pub fn select_budgeted_demos(
   sorted.sort_by(fn(a, b) { b.score.compare(a.score) })
   let mut used = 0
   for d in sorted {
-    let cost = estimate_demo_tokens(d)
+    let cost = demo_cost(d)
     if chosen.length() < max_demos && used + cost <= token_budget {
       chosen.push(d)
       used = used + cost

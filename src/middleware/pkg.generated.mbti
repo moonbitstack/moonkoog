@@ -2,6 +2,7 @@
 package "moonbitstack/moonkoog/middleware"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
   "moonbitstack/moonkoog/agent",
@@ -121,6 +122,25 @@ pub async fn FileSearch::wrap_model(Self, @agent.RunContext, @agent.ModelCall, a
 pub async fn FileSearch::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
 pub impl @agent.Middleware for FileSearch
 
+pub struct GuardrailMiddleware {
+  inputs : Array[&Guardrail]
+  outputs : Array[&Guardrail]
+}
+pub async fn GuardrailMiddleware::after_agent(Self, @agent.RunContext, @agent.AgentState) -> Array[@agent.Update]
+pub async fn GuardrailMiddleware::before_agent(Self, @agent.RunContext) -> Array[@agent.Update]
+pub fn GuardrailMiddleware::install(Self, @agent.Tools) -> Unit
+pub fn GuardrailMiddleware::name(Self) -> String
+pub fn GuardrailMiddleware::new(inputs? : Array[&Guardrail], outputs? : Array[&Guardrail]) -> Self
+pub async fn GuardrailMiddleware::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
+pub async fn GuardrailMiddleware::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
+pub impl @agent.Middleware for GuardrailMiddleware
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GuardrailVerdict {
+  Allow
+  Tripwire(reason~ : String)
+}
+
 #derive(Eq)
 pub(all) enum HarnessMode {
   Minimal
@@ -140,6 +160,15 @@ pub fn HumanInTheLoop::new(Array[String], reason? : String) -> Self
 pub async fn HumanInTheLoop::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome
 pub async fn HumanInTheLoop::wrap_tool(Self, @agent.RunContext, @agent.ToolCall, async (@agent.ToolCall) -> @agent.ToolOutcome) -> @agent.ToolOutcome
 pub impl @agent.Middleware for HumanInTheLoop
+
+pub struct KeywordGuardrail {
+  label : String
+  blocked : Array[String]
+}
+pub fn KeywordGuardrail::check(Self, String) -> GuardrailVerdict
+pub fn KeywordGuardrail::name(Self) -> String
+pub fn KeywordGuardrail::new(String, Array[String]) -> Self
+pub impl Guardrail for KeywordGuardrail
 
 pub struct ModelCallLimit {
   limit : Int32
@@ -308,3 +337,7 @@ pub impl @agent.Middleware for TraceRecorder
 // Type aliases
 
 // Traits
+pub(open) trait Guardrail {
+  fn name(Self) -> String
+  fn check(Self, String) -> GuardrailVerdict
+}

@@ -3,17 +3,17 @@ package "moonbitstack/moonkoog/skills"
 
 import {
   "moonbitstack/moonkoog/agent",
-  "moonbitstack/moonskill",
+  "moonbitstack/moonskill/spec",
 }
 
 // Values
-pub fn catalog(Array[@moonskill.Skill]) -> String
+pub fn catalog(Array[@spec.Skill]) -> String
 
-pub fn enable(@agent.AgentConfig, Array[@moonskill.Skill]) -> @agent.AgentConfig
+pub fn enable(@agent.AgentConfig, Array[@spec.Skill]) -> @agent.AgentConfig
 
 pub let load_tool : String
 
-pub fn load_tool_spec(Array[@moonskill.Skill]) -> @agent.ToolSpec
+pub fn load_tool_spec(Array[@spec.Skill]) -> @agent.ToolSpec
 
 // Errors
 

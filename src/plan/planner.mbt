@@ -62,7 +62,7 @@ pub fn parse_steps(text : String, limit : Int32) -> Array[String] {
   let out : Array[String] = []
   let looks_like_json = text.contains("[")
   if looks_like_json {
-    let parsed = Ok(@moonjson.loads(text, @moonjson.strict)) catch {
+    let parsed = Ok(@moonjson.loads(text, flavor=@moonjson.strict)) catch {
       _ => Err(())
     }
     match parsed {

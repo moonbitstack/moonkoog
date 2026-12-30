@@ -36,6 +36,7 @@ warnings = "-unused_package"
 options(
   targets: {
     "agent_test.mbt": [ "native", "wasm", "js" ],
+    "cassette_test.mbt": [ "native", "wasm", "js" ],
     "di_async_test.mbt": [ "native", "wasm", "js" ],
     "di_test.mbt": [ "native", "wasm", "js" ],
     "koog_test.mbt": [ "native", "wasm", "js" ],

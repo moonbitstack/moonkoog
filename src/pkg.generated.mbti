@@ -48,7 +48,7 @@ pub fn memory_module(saver? : &@moonstate.Saver, store? : &@moonstate.Store, lif
 
 pub let middleware_key : @moondi.SetKey[&@agent.Middleware]
 
-pub fn middleware_module(&@agent.Middleware) -> @moondi.Module
+pub fn middleware_module(&@agent.Middleware, lifetime? : @moondi.Lifetime) -> @moondi.Module
 
 pub async fn multi_chain_comparison(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], Array[@agent.Prediction], adapter? : &@agent.Adapter, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
@@ -87,7 +87,7 @@ pub fn supervisor(@agent.AgentConfig, Array[@agent.Agent], instruction? : String
 
 pub fn swarm(@agent.AgentConfig, Array[@agent.Agent]) -> @agent.AgentConfig
 
-pub fn tool_module(@agent.ToolSpec) -> @moondi.Module
+pub fn tool_module(@agent.ToolSpec, lifetime? : @moondi.Lifetime) -> @moondi.Module
 
 pub fn[T : @json.ToJson] tool_result(T) -> String
 

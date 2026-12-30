@@ -5,9 +5,10 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitstack/moondata/dataset",
-  "moonbitstack/mooneval",
+  "moonbitstack/mooneval/spec",
   "moonbitstack/moonknob",
   "moonbitstack/moonkoog/agent",
+  "moonbitstack/moonrag",
 }
 
 // Values
@@ -19,11 +20,9 @@ pub fn compile_from_feedback(@agent.CompiledProfile, Array[EvalCase], Array[Eval
 
 pub fn dominates(TrialRecord, TrialRecord) -> Bool
 
-pub fn estimate_demo_tokens(@agent.Demo) -> Int32
-
 pub fn evaluate_profile(Array[EvalCase], @agent.CompiledProfile, (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, dataset_name? : String) -> EvalSummary
 
-pub fn is_significant_gain(@mooneval.Report, @mooneval.Report, alpha? : Double, min_gain? : Double) -> Bool
+pub fn is_significant_gain(@spec.Report, @spec.Report, alpha? : Double, min_gain? : Double) -> Bool
 
 pub fn pareto_frontier(Array[TrialRecord]) -> Array[TrialRecord]
 
@@ -33,9 +32,9 @@ pub fn seed_bytes(UInt64) -> Bytes
 
 pub fn select_budgeted_demos(Array[@agent.Demo], Int32, Int32) -> Array[@agent.Demo]
 
-pub fn split_cases_kfold(Array[EvalCase], n_splits? : Int32, seed? : UInt64) -> Array[(Array[EvalCase], Array[EvalCase])]
+pub fn textual_backward(Array[TextVariable], TextLoss) -> Array[TextVariable]
 
-pub fn text_embedding(String) -> Array[Double]
+pub fn textual_step(Array[TextVariable], momentum? : Int32) -> Array[TextVariable]
 
 pub fn trials_to_trajectory_dataset(Array[TrialRecord]) -> @dataset.TrajectoryDataset
 
@@ -115,14 +114,14 @@ pub(all) struct EvalCase {
   context : Array[String]
 }
 pub fn EvalCase::new(String, Map[String, @json.Json], String, context? : Array[String]) -> Self
-pub fn EvalCase::to_mooneval(Self) -> @mooneval.Case
+pub fn EvalCase::to_mooneval(Self) -> @spec.Case
 
 pub(all) struct EvalSummary {
   mean_score : Double
   total_tokens : Int32
   mean_latency_us : Double
   feedbacks : Array[String]
-  report : @mooneval.Report
+  report : @spec.Report
 }
 
 pub struct IntrospectiveTune {
@@ -145,9 +144,10 @@ pub impl Optimizer for JointTune
 pub struct KnnFewShot {
   k : Int32
   demos : Array[@agent.Demo]
+  embedder : &@moonrag.Embedder
 }
-pub fn KnnFewShot::new(k? : Int32, demos? : Array[@agent.Demo]) -> Self
-pub fn KnnFewShot::select(Self, String) -> Array[@agent.Demo]
+pub fn KnnFewShot::new(&@moonrag.Embedder, k? : Int32, demos? : Array[@agent.Demo]) -> Self
+pub async fn KnnFewShot::select(Self, String) -> Array[@agent.Demo]
 
 pub struct LabeledFewShot {
   k : Int32
@@ -210,6 +210,28 @@ pub fn SurrogateTune::name(Self) -> String
 pub fn SurrogateTune::new(instruction_pool? : Array[String], adapter_pool? : Array[String]) -> Self
 pub impl Optimizer for SurrogateTune
 
+pub struct TextGradTune {
+  steps : Int32
+  momentum : Int32
+}
+pub fn TextGradTune::compile(Self, Array[@agent.TuneSlot], Array[EvalCase], Array[EvalCase], (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, TuneConfig) -> CompileResult
+pub fn TextGradTune::name(Self) -> String
+pub fn TextGradTune::new(steps? : Int32, momentum? : Int32) -> Self
+pub impl Optimizer for TextGradTune
+
+pub(all) struct TextLoss {
+  score : Double
+  critique : String
+}
+pub fn TextLoss::new(Double, String) -> Self
+
+pub(all) struct TextVariable {
+  slot : String
+  value : String
+  gradients : Array[String]
+}
+pub fn TextVariable::new(String, String, gradients? : Array[String]) -> Self
+
 pub(all) struct TrialRecord {
   trial : Int32
   profile : @agent.CompiledProfile
@@ -231,7 +253,7 @@ pub(all) struct TuneConfig {
 }
 pub fn TuneConfig::new() -> Self
 pub fn TuneConfig::preset(TuneIntensity) -> Self
-pub fn TuneConfig::resolve(config? : Self, max_trials? : Int32, max_demos? : Int32, concurrency? : Int32, token_budget? : Int32, seed? : UInt64, alpha? : Double, min_gain? : Double, wins? : @moonknob.Wins) -> Self
+pub fn TuneConfig::resolve(config? : Self, max_trials? : Int32, max_demos? : Int32, concurrency? : Int32, token_budget? : Int32, seed? : UInt64, alpha? : Double, min_gain? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TuneIntensity {

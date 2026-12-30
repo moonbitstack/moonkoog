@@ -1,6 +1,8 @@
 import {
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonmind/goap",
+  "moonbitstack/moonmind/mcts",
+  "moonbitstack/moonrand/contract",
   "moonbitstack/moonmuse",
   "moonbitstack/moonstate",
   "moonbitstack/moonjson",
@@ -17,5 +19,8 @@ import {
 warnings = "-unused_package"
 
 options(
-  targets: { "plan_test.mbt": [ "native", "wasm", "js" ] },
+  targets: {
+    "lats_test.mbt": [ "native", "wasm", "js" ],
+    "plan_test.mbt": [ "native", "wasm", "js" ],
+  },
 )
