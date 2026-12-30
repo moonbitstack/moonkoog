@@ -1,6 +1,6 @@
 ///|
 fn generate(source : String) -> String raise {
-  @gen.render(Tool::{ }, [("tools.mbt", source)])
+  @gen.render(Koog::{ }, [("tools.mbt", source)])
 }
 
 ///|
@@ -22,9 +22,7 @@ test "a tool reads each argument by its name, as its pass mode asks" {
   assert_true(code.contains("b=@json.from_json(args.get(\"b\")"))
   assert_true(code.contains("scale?=match args.get(\"scale\")"))
   assert_true(code.contains("note?=match args.get(\"note\")"))
-  // Only what a caller must give is required.
   assert_true(code.contains("\"required\": [\"a\", \"b\"]"))
-  // A number is not text, so it goes back as JSON.
   assert_true(code.contains("@moonkoog.tool_result("))
   assert_true(code.contains("add("))
 }
@@ -107,4 +105,96 @@ test "a struct annotated with koog.sig emits a typed SigSpec helper" {
   assert_true(code.contains("@moonkoog.FieldRole::Input"))
   assert_true(code.contains("@moonkoog.FieldRole::Rationale"))
   assert_true(code.contains("@moonkoog.FieldRole::Output"))
+}
+
+///|
+test "koog.agent emits config and moondi module helpers" {
+  let code = generate(
+    (
+      #|#koog.agent(name="triage", model="gpt-4o", instructions="Route tickets")
+      #|struct Triage {}
+    ),
+  )
+  assert_true(code.contains("pub fn triage_config() -> @moonkoog.AgentConfig"))
+  assert_true(code.contains("name=\"triage\""))
+  assert_true(code.contains("with_instructions("))
+  assert_true(code.contains("\"Route tickets\""))
+  assert_true(code.contains("pub fn triage_module("))
+  assert_true(code.contains("@moonkoog.config_key"))
+  assert_true(code.contains("@moonkoog.agent_module("))
+}
+
+///|
+test "koog.handoff emits descriptor, typed Handoff, and ToolSpec helpers" {
+  let code = generate(
+    (
+      #|#koog.handoff(target="billing", description="Transfer billing questions")
+      #|struct BillingReq {
+      #|  account : String
+      #|  amount : Double
+      #|  note : String?
+      #|}
+    ),
+  )
+  assert_true(
+    code.contains(
+      "pub fn billingreq_handoff_descriptor() -> @multi.HandoffDescriptor",
+    ),
+  )
+  assert_true(
+    code.contains("pub fn billingreq_handoff() -> @multi.Handoff[BillingReq]"),
+  )
+  assert_true(code.contains("pub fn billingreq_handoff_tool("))
+  assert_true(code.contains("\"account\": { \"type\": \"string\" }"))
+  assert_true(code.contains("\"amount\": { \"type\": \"number\" }"))
+  assert_true(code.contains("\"required\": [\"account\", \"amount\"]"))
+}
+
+///|
+test "koog.guardrail emits Guardrail wrapper and middleware collector" {
+  let code = generate(
+    (
+      #|#koog.guardrail(name="no_secrets", stage="input", description="secret detected")
+      #|fn allow_prompt(text : String) -> Bool {
+      #|  !text.contains("SECRET")
+      #|}
+      #|
+      #|#koog.guardrail(name="clean_out", stage="output")
+      #|fn check_reply(text : String) -> @middleware.GuardrailVerdict {
+      #|  @middleware.GuardrailVerdict::Allow
+      #|}
+    ),
+  )
+  assert_true(
+    code.contains("pub fn allow_prompt_guardrail() -> &@middleware.Guardrail"),
+  )
+  assert_true(
+    code.contains("GuardrailVerdict::Tripwire(reason=\"secret detected\")"),
+  )
+  assert_true(
+    code.contains("pub fn check_reply_guardrail() -> &@middleware.Guardrail"),
+  )
+  assert_true(
+    code.contains("pub fn guardrails() -> @middleware.GuardrailMiddleware"),
+  )
+  assert_true(code.contains("inputs=[allow_prompt_guardrail()]"))
+  assert_true(code.contains("outputs=[check_reply_guardrail()]"))
+}
+
+///|
+test "koog.handoff on a free function is refused" {
+  let refused = try {
+    ignore(
+      generate(
+        (
+          #|#koog.handoff
+          #|fn not_a_struct() -> String { "" }
+        ),
+      ),
+    )
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(refused)
 }

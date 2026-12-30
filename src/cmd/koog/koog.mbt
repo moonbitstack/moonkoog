@@ -1,9 +1,9 @@
 ///|
-/// `#koog.tool` on free functions, turned into `tools()`.
-priv struct Tool {}
+/// `#koog.{tool,sig,agent,handoff,guardrail}` code generator.
+priv struct Koog {}
 
 ///|
-impl @gen.Generator for Tool with fn name(_) {
+impl @gen.Generator for Koog with fn name(_) {
   "moonkoog"
 }
 
@@ -94,8 +94,6 @@ fn spec_of(
   }
   let name = args.str("name").unwrap_or(handler)
   let description = args.str("description").unwrap_or("")
-  // A function that does not wait gets an arrow, which may raise without saying so; an async one
-  // needs the `async fn` form.
   let opening = if is_async {
     "async fn(args, context) {"
   } else {
@@ -147,9 +145,11 @@ fn sig_of(
 }
 
 ///|
-impl @gen.Generator for Tool with fn generate(_, decls) {
+impl @gen.Generator for Koog with fn generate(_, decls) {
   let specs = []
-  let sig_fns = []
+  let extras = []
+  let input_guards = []
+  let output_guards = []
   for decl in decls {
     let found = @attr.under(decl.attrs(), "koog")
     guard found is [first, ..] else { continue }
@@ -158,9 +158,52 @@ impl @gen.Generator for Tool with fn generate(_, decls) {
         match decl {
           Struct(name~, fields~, file~, ..) =>
             for attr in found {
-              sig_fns.push(sig_of(attr, name, fields, file))
+              extras.push(sig_of(attr, name, fields, file))
             }
           _ => fail("\{at(first, decl.file())}: `#koog.sig` goes on a struct")
+        }
+      Some("koog.agent") =>
+        match decl {
+          Struct(name~, file~, ..) =>
+            for attr in found {
+              extras.push(agent_of_struct(attr, name, file))
+            }
+          Func(owner=None, name~, file~, ..) =>
+            for attr in found {
+              extras.push(agent_of_fn(attr, name, file))
+            }
+          _ =>
+            fail(
+              "\{at(first, decl.file())}: `#koog.agent` goes on a struct or free function",
+            )
+        }
+      Some("koog.handoff") =>
+        match decl {
+          Struct(name~, fields~, file~, ..) =>
+            for attr in found {
+              extras.push(handoff_of(attr, name, fields, file))
+            }
+          _ =>
+            fail("\{at(first, decl.file())}: `#koog.handoff` goes on a struct")
+        }
+      Some("koog.guardrail") =>
+        match decl {
+          Func(owner=None, name~, returns~, file~, ..) =>
+            for attr in found {
+              let (code, stage, helper_name) = guardrail_of(
+                attr, name, returns, file,
+              )
+              extras.push(code)
+              if stage == "output" {
+                output_guards.push("\{helper_name}()")
+              } else {
+                input_guards.push("\{helper_name}()")
+              }
+            }
+          _ =>
+            fail(
+              "\{at(first, decl.file())}: `#koog.guardrail` goes on a free function",
+            )
         }
       _ => {
         guard decl
@@ -175,11 +218,23 @@ impl @gen.Generator for Tool with fn generate(_, decls) {
       }
     }
   }
-  let mut source = "pub fn tools() -> Array[@moonkoog.ToolSpec] {\n  [\n" +
-    specs.join(",\n") +
-    "\n  ]\n}"
-  if sig_fns.length() > 0 {
-    source = source + "\n\n" + sig_fns.join("\n\n")
+  let parts : Array[String] = []
+  if specs.length() > 0 || extras.length() == 0 {
+    parts.push(
+      "pub fn tools() -> Array[@moonkoog.ToolSpec] {\n  [\n" +
+      specs.join(",\n") +
+      "\n  ]\n}",
+    )
   }
-  @quote.items(source).render()
+  for item in extras {
+    parts.push(item)
+  }
+  if input_guards.length() > 0 || output_guards.length() > 0 {
+    let inputs = input_guards.join(", ")
+    let outputs = output_guards.join(", ")
+    parts.push(
+      "pub fn guardrails() -> @middleware.GuardrailMiddleware {\n  @middleware.GuardrailMiddleware::new(inputs=[\{inputs}], outputs=[\{outputs}])\n}",
+    )
+  }
+  @quote.items(parts.join("\n\n")).render()
 }

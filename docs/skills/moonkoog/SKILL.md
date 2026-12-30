@@ -159,7 +159,7 @@ async test "serve an agent" {
 
 ## Tools and signatures from annotations
 
-Put `#koog.tool(description=...)` on a free function (emits `tools()`) or `#koog.sig(name=..., instructions=...)` on a struct (emits `<name>_sig() -> @moonkoog.SigSpec`), and wire `moonbitstack/moonkoog/cmd/tool` as a `dev_build` rule. Parameter types become the input schema (a default or an optional type is not required); a `RunContext` parameter receives the run's context; a `String` result goes back as text, anything else as JSON.
+Put `#koog.tool(description=...)` on a free function (emits `tools()`), `#koog.sig(name=..., instructions=...)` on a struct (emits `<name>_sig() -> @moonkoog.SigSpec`), `#koog.agent(name=..., model=..., instructions=...)` on a struct or factory function (emits `<name>_module() -> @moondi.Module`), `#koog.handoff(target=..., description=...)` on a struct (emits descriptor, typed `Handoff[P]`, and `ToolSpec`), or `#koog.guardrail(name=..., stage=..., description=...)` on a free function (emits `@middleware.Guardrail` wrapper and `guardrails()`), and wire `moonbitstack/moonkoog/cmd/koog` as a `dev_build` rule. Parameter types become the input schema (a default or an optional type is not required); a `RunContext` parameter receives the run's context; a `String` result goes back as text, anything else as JSON.
 
 ## Declarative signatures and optimization
 

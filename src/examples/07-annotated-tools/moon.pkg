@@ -1,5 +1,5 @@
 // Tools written as `#koog.tool` on plain functions: the agent is given `tools()`, which
-// `cmd/tool` generated into `tools.g.mbt`. A project wires it as a dev_build rule.
+// `cmd/koog` generated into `tools.g.mbt`. A project wires it as a dev_build rule.
 import {
   "moonbitstack/moonkoog",
   "moonbitstack/moonmuse",

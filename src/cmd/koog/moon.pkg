@@ -1,5 +1,4 @@
-// The generator behind `#koog.tool`: the functions a package annotates, collected as the tools an
-// agent is given. moonx runs it as a dev_build rule; see the README.
+// The generator behind `#koog.{tool,sig,agent,handoff,guardrail}`.
 supported_targets = "+native+wasm"
 
 pkgtype(kind: "executable")

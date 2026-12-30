@@ -21,6 +21,7 @@ import {
   "moonbitstack/moonstate",
   "moonbitstack/moonkoog/multi",
   "moonbitstack/moondi",
+  "moonbitstack/moonknob",
   "moonbitlang/async",
 } for "test"
 

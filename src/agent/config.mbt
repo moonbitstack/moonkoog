@@ -79,3 +79,137 @@ pub(all) struct Structured {
 pub fn Structured::new(name : String, schema : Json) -> Structured {
   { name, schema, }
 }
+
+///|
+/// Merge two JSON-valued option maps according to `@moonknob.Wins`.
+fn merge_extra_map(
+  base : Map[String, Json],
+  extra : Map[String, Json],
+  wins : @moonknob.Wins,
+) -> Map[String, Json] {
+  let out = base.copy()
+  for k, v in extra {
+    match (wins, out.get(k)) {
+      (@moonknob.Wins::Base, Some(_)) => ()
+      _ => out[k] = v
+    }
+  }
+  out
+}
+
+///|
+/// Resolve request [`Options`] via `@moonknob.Merge` with optional conflict handler.
+pub fn Options::resolve(
+  config? : Options,
+  temperature? : Double,
+  max_tokens? : Int32,
+  choice? : @moonmuse.ToolChoice,
+  stop? : Array[String],
+  extra? : Map[String, Json],
+  wins~ : @moonknob.Wins = @moonknob.Wins::Extra,
+  clash? : @moonknob.OnClash[Options],
+) -> Options {
+  let base = config.unwrap_or(default_options)
+  let m = @moonknob.Merge::new(wins)
+  let resolved_temp = match temperature {
+    Some(t) => m.pick("temperature", base.temperature, Some(Some(t)))
+    None => base.temperature
+  }
+  let resolved_max = match max_tokens {
+    Some(n) => m.pick("max_tokens", base.max_tokens, Some(Some(n)))
+    None => base.max_tokens
+  }
+  let resolved_choice = m.pick("choice", base.choice, choice)
+  let resolved_stop = m.pick("stop", base.stop, stop)
+  let resolved_extra = match extra {
+    Some(e) => merge_extra_map(base.extra, e, wins)
+    None => base.extra
+  }
+  let merged : Options = {
+    temperature: resolved_temp,
+    max_tokens: resolved_max,
+    choice: resolved_choice,
+    stop: resolved_stop,
+    extra: resolved_extra,
+  }
+  match clash {
+    Some(on_clash) => m.settle(on_clash, base, merged, "Options::resolve")
+    None => merged
+  }
+}
+
+///|
+/// Resolve execution [`Limits`] via `@moonknob.Merge` with optional conflict handler.
+pub fn Limits::resolve(
+  config? : Limits,
+  iterations? : Int32,
+  tool_calls? : Int32,
+  steps? : Int32,
+  wins~ : @moonknob.Wins = @moonknob.Wins::Extra,
+  clash? : @moonknob.OnClash[Limits],
+) -> Limits {
+  let base = config.unwrap_or(default_limits)
+  let m = @moonknob.Merge::new(wins)
+  let merged : Limits = {
+    iterations: m.pick("iterations", base.iterations, iterations),
+    tool_calls: m.pick("tool_calls", base.tool_calls, tool_calls),
+    steps: m.pick("steps", base.steps, steps),
+  }
+  match clash {
+    Some(on_clash) => m.settle(on_clash, base, merged, "Limits::resolve")
+    None => merged
+  }
+}
+
+///|
+/// Resolve an [`AgentConfig`] via `@moonknob.Merge` with optional conflict handler.
+pub fn AgentConfig::resolve(
+  config? : AgentConfig,
+  name? : String,
+  model? : String,
+  instructions? : String,
+  options? : Options,
+  limits? : Limits,
+  wins~ : @moonknob.Wins = @moonknob.Wins::Extra,
+  clash? : @moonknob.OnClash[AgentConfig],
+) -> AgentConfig {
+  let base = match config {
+    Some(c) => c
+    None => AgentConfig::new(model.unwrap_or(""))
+  }
+  let m = @moonknob.Merge::new(wins)
+  let resolved_name = m.pick("name", base.name, name)
+  let resolved_model = m.pick("model", base.model, model)
+  let resolved_instructions = match instructions {
+    Some(inst) => m.pick("instructions", base.instructions, Some(Some(inst)))
+    None => base.instructions
+  }
+  let resolved_options = match options {
+    Some(opt) =>
+      match wins {
+        @moonknob.Wins::Base => base.options
+        @moonknob.Wins::Extra => opt
+      }
+    None => base.options
+  }
+  let resolved_limits = match limits {
+    Some(lim) =>
+      match wins {
+        @moonknob.Wins::Base => base.limits
+        @moonknob.Wins::Extra => lim
+      }
+    None => base.limits
+  }
+  let merged : AgentConfig = {
+    ..base,
+    name: resolved_name,
+    model: resolved_model,
+    instructions: resolved_instructions,
+    options: resolved_options,
+    limits: resolved_limits,
+  }
+  match clash {
+    Some(on_clash) => m.settle(on_clash, base, merged, "AgentConfig::resolve")
+    None => merged
+  }
+}

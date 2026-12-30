@@ -115,6 +115,8 @@ pub fn request_fingerprint(@moonmuse.Request) -> String
 
 pub fn resolve_agent(@moondi.Scope) -> Agent raise
 
+pub fn response_format_of(SigSpec, strict? : Bool) -> @json.Json
+
 pub fn role_code(@moonmuse.Role) -> String
 
 pub fn role_of(String) -> @moonmuse.Role?
@@ -201,6 +203,7 @@ pub fn AgentConfig::chat(String, name? : String) -> Self
 pub fn AgentConfig::exit_tool_spec() -> ToolSpec
 pub fn AgentConfig::new(String, name? : String) -> Self
 pub fn AgentConfig::react(String, name? : String, reasoning_prompt? : String, interval? : Int32) -> Self
+pub fn AgentConfig::resolve(config? : Self, name? : String, model? : String, instructions? : String, options? : Options, limits? : Limits, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self]) -> Self
 pub fn AgentConfig::with_adapter(Self, &Adapter) -> Self
 pub fn AgentConfig::with_events(Self, EventHandler) -> Self
 pub fn AgentConfig::with_instructions(Self, String) -> Self
@@ -439,10 +442,12 @@ pub(all) enum HistoryPolicy {
 }
 
 pub struct JsonAdapter {
+  pushdown : Bool
+  strict : Bool
 }
 pub fn JsonAdapter::format_request(Self, String, SigSpec, Map[String, @json.Json], demos~ : Array[Demo], instructions? : String, feedback? : String, options~ : Options) -> @moonmuse.Request
 pub fn JsonAdapter::name(Self) -> String
-pub fn JsonAdapter::new() -> Self
+pub fn JsonAdapter::new(pushdown? : Bool, strict? : Bool) -> Self
 pub fn JsonAdapter::parse_reply(Self, SigSpec, @moonmuse.Reply) -> Prediction raise AgentError
 pub impl Adapter for JsonAdapter
 

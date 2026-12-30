@@ -1,11 +1,18 @@
 ///|
-/// Strict JSON object adapter backed by `@structured.instruction` and `@structured.extract_object`.
-pub struct JsonAdapter {}
+/// Strict JSON object adapter backed by `@structured.instruction` and `@structured.extract_object`,
+/// with optional provider `response_format` JSON schema pushdown.
+pub struct JsonAdapter {
+  pushdown : Bool
+  strict : Bool
+}
 
 ///|
 /// Construct a [`JsonAdapter`].
-pub fn JsonAdapter::new() -> JsonAdapter {
-  JsonAdapter::{ }
+pub fn JsonAdapter::new(
+  pushdown~ : Bool = true,
+  strict~ : Bool = true,
+) -> JsonAdapter {
+  { pushdown, strict, }
 }
 
 ///|
@@ -18,7 +25,7 @@ pub impl Adapter for JsonAdapter with fn name(_self) {
 
 ///|
 pub impl Adapter for JsonAdapter with fn format_request(
-  _self,
+  self,
   model,
   sig,
   inputs,
@@ -53,7 +60,16 @@ pub impl Adapter for JsonAdapter with fn format_request(
     _ => ()
   }
   messages.push(@moonmuse.Message::user(@moonjson.dumps(Json::object(payload))))
-  build_request(model, messages, options)
+  if self.pushdown {
+    build_request(
+      model,
+      messages,
+      options,
+      response_format=response_format_of(sig, strict=self.strict),
+    )
+  } else {
+    build_request(model, messages, options)
+  }
 }
 
 ///|

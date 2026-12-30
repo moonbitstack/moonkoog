@@ -63,14 +63,46 @@ fn decode_field_text(field : FieldSpec, raw : String) -> Json {
 }
 
 ///|
-/// Build a `@moonmuse.Request` from options and messages.
+/// Build an OpenAI-compatible `response_format` JSON schema payload for constrained decoding.
+pub fn response_format_of(sig : SigSpec, strict~ : Bool = true) -> Json {
+  Json::object(
+    Map([
+      ("type", Json::string("json_schema")),
+      (
+        "json_schema",
+        Json::object(
+          Map([
+            ("name", Json::string(sig.name)),
+            ("strict", Json::boolean(strict)),
+            ("schema", sig.to_json_schema()),
+          ]),
+        ),
+      ),
+    ]),
+  )
+}
+
+///|
+/// Build a `@moonmuse.Request` from options and messages, optionally pushing down a JSON schema.
 fn build_request(
   model : String,
   messages : Array[@moonmuse.Message],
   options : Options,
   tools~ : Array[@moonmuse.Tool] = [],
   choice~ : @moonmuse.ToolChoice = @moonmuse.ToolChoice::Auto,
+  response_format? : Json,
 ) -> @moonmuse.Request {
+  let extra = match response_format {
+    Some(fmt) =>
+      if options.extra.contains("response_format") {
+        options.extra
+      } else {
+        let copy = options.extra.copy()
+        copy["response_format"] = fmt
+        copy
+      }
+    None => options.extra
+  }
   match (options.temperature, options.max_tokens) {
     (Some(temperature), Some(max_tokens)) =>
       @moonmuse.Request::new(
@@ -81,7 +113,7 @@ fn build_request(
         temperature~,
         max_tokens~,
         stop=options.stop,
-        extra=options.extra,
+        extra~,
       )
     (Some(temperature), None) =>
       @moonmuse.Request::new(
@@ -91,7 +123,7 @@ fn build_request(
         choice~,
         temperature~,
         stop=options.stop,
-        extra=options.extra,
+        extra~,
       )
     (None, Some(max_tokens)) =>
       @moonmuse.Request::new(
@@ -101,7 +133,7 @@ fn build_request(
         choice~,
         max_tokens~,
         stop=options.stop,
-        extra=options.extra,
+        extra~,
       )
     (None, None) =>
       @moonmuse.Request::new(
@@ -110,7 +142,7 @@ fn build_request(
         tools~,
         choice~,
         stop=options.stop,
-        extra=options.extra,
+        extra~,
       )
   }
 }
