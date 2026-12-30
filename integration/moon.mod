@@ -9,7 +9,7 @@ import {
   "moonbitstack/moonkoog@0.10.0",
   "moonbitstack/moonmcp@0.4.0",
   "moonbitstack/moonmuse@0.5.0",
-  "moonbitstack/moonstate@0.4.0",
+  "moonbitstack/moonstate@0.4.1",
   "moonbitstack/moona2a@0.4.0",
   "moonbitstack/moonacp@0.4.1",
   "moonbitstack/mooncat@0.25.0",

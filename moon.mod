@@ -48,7 +48,7 @@ description = "moonkoog — an agent framework for MoonBit: prebuilt agents and 
 
 import {
   "moonbitstack/moonmuse@0.5.0",
-  "moonbitstack/moonstate@0.4.0",
+  "moonbitstack/moonstate@0.4.1",
   "moonbitstack/moonrag@0.4.0",
   "moonbitstack/moonmcp@0.4.0",
   "moonbitstack/moona2a@0.4.0",
