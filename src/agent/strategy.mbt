@@ -282,7 +282,7 @@ pub async fn node_refine(
 fn last_user_text_from(messages : Array[@moonmuse.Message]) -> String {
   let mut idx = messages.length() - 1
   while idx >= 0 {
-    if messages[idx].role is @moonmuse.User {
+    if messages[idx].role is @moonmuse.Role::User {
       return messages[idx].text_content()
     }
     idx = idx - 1

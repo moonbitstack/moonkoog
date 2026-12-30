@@ -79,7 +79,7 @@
     @moonkoog.AgentConfig::new("scripted").with_instructions("Answer in one sentence."),
   )
   assert_eq(agent.run("What is a state graph?"), "A state graph is a program made of nodes.")
-  assert_eq(provider.seen()[0].messages[0].role, @moonmuse.System)
+  assert_eq(provider.seen()[0].messages[0].role, @moonmuse.Role::System)
 }</code></pre>
         <div class="out">assertions passed</div>
       </section>
@@ -115,7 +115,7 @@
 async test "a tool call" {
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call("c1", "shout", Json::object(Map([("text", Json::string("hello"))]))),
       ]),
       finish=@moonmuse.Finish::Calls,
@@ -229,7 +229,7 @@ async test "a thread taken back" {
 <pre><code>async test "a team" {
   let first = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call("c1", "handoff", Json::object(Map([("to", Json::string("writer"))]))),
       ]),
       finish=@moonmuse.Finish::Calls,
@@ -262,7 +262,7 @@ async test "a thread taken back" {
   let lead = @moonkoog.create_agent(
     @fake.Fake::new([
       @moonmuse.Reply::new(
-        @moonmuse.Message::new(@moonmuse.Assistant, [
+        @moonmuse.Message::new(@moonmuse.Role::Assistant, [
           @moonmuse.Part::call("c1", "helper", Json::object(Map([("message", Json::string("help"))]))),
         ]),
         finish=@moonmuse.Finish::Calls,

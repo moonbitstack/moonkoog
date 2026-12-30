@@ -12,7 +12,7 @@ async test "mcp: an agent served over the protocol answers a caller's tool call"
   assert_eq(specs[0].tool.name, @mcp.chat_tool)
   let caller_provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call(
           "call_1",
           @mcp.chat_tool,

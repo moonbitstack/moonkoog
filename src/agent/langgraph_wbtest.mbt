@@ -54,7 +54,7 @@ fn projected(events : Array[Event], answer : String) -> Array[String] {
 async test "langgraph: the same graph and the same scripted answers yield the same steps" {
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call(
           "call_1",
           "echo",

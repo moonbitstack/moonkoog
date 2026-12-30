@@ -6,7 +6,7 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
   "moonbitstack/moonkoog/agent",
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
   "moonbitstack/moonnet/vfs",
 }
 
@@ -101,10 +101,10 @@ pub(all) enum EditingStrategy {
 }
 
 pub(all) struct Fallback {
-  provider : &@moonmuse.Provider
+  provider : &@spec.Provider
   model : String
 }
-pub fn Fallback::new(&@moonmuse.Provider, String) -> Self
+pub fn Fallback::new(&@spec.Provider, String) -> Self
 
 pub struct FileSearch {
   root : String

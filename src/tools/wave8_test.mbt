@@ -2,7 +2,7 @@
 async test "tools: search_corpus ranks matching documents and guards empty query" {
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call(
           "call_1",
           "search",

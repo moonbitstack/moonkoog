@@ -25,7 +25,7 @@ async test "rag: the middleware puts the matching passage in front of the model"
     "forty-two",
   )
   let messages = provider.seen()[0].messages
-  assert_eq(messages[0].role is @moonmuse.System, true)
+  assert_eq(messages[0].role is @moonmuse.Role::System, true)
   assert_eq(messages[0].text_content().contains("forty-two"), true)
   assert_eq(messages[0].text_content().contains("Bananas"), false)
 }
@@ -35,7 +35,7 @@ async test "rag: the retrieval tool returns the passages it found" {
   let retriever = sample_retriever()
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call(
           "call_1",
           @rag.search_tool,

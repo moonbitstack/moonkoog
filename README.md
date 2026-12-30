@@ -60,7 +60,7 @@ and gets the same checkpointing, budgets and middleware for free.
 async test "a tool" {
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call("c1", "echo", Json::object(Map([("text", Json::string("hi"))]))),
       ]),
       finish=@moonmuse.Finish::Calls,
@@ -191,7 +191,7 @@ own handovers; `supervisor` asks its model which member acts next.
 async test "a team" {
   let first = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call("c1", "handoff", Json::object(Map([("to", Json::string("writer"))]))),
       ]),
       finish=@moonmuse.Finish::Calls,

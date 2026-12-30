@@ -7,8 +7,6 @@ import {
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonkoog/middleware",
   "moonbitstack/moonkoog/plan",
-  "moonbitstack/moonmuse",
-  "moonbitstack/moonstate",
 }
 
 // Values
@@ -22,17 +20,17 @@ pub fn answer_only(name? : String) -> @agent.Strategy
 
 pub fn as_tool(@agent.Agent, name? : String, description? : String) -> @agent.ToolSpec
 
-pub async fn best_of_n(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], Int32, (@agent.Prediction) -> (Double, String?), seed? : Bytes, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, threshold? : Double, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+pub async fn best_of_n(&@moonbitstack/moonmuse/spec.Provider, String, @agent.SigSpec, Map[String, @json.Json], Int32, (@agent.Prediction) -> (Double, String?), seed? : Bytes, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, threshold? : Double, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
 pub fn calculator() -> @agent.ToolSpec
 
-pub async fn chain_of_thought(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, feedback? : String, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+pub async fn chain_of_thought(&@moonbitstack/moonmuse/spec.Provider, String, @agent.SigSpec, Map[String, @json.Json], adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, feedback? : String, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
 pub fn chat() -> @agent.Strategy
 
 pub let config_key : @moondi.Key[@agent.AgentConfig]
 
-pub fn create_agent(&@moonmuse.Provider, @agent.AgentConfig, saver? : &@moonstate.Saver, store? : &@moonstate.Store, executor? : &@moonstate.Executor) -> @agent.Agent raise @moonstate.Refused
+pub fn create_agent(&@moonbitstack/moonmuse/spec.Provider, @agent.AgentConfig, saver? : &@moonbitstack/moonstate/spec.Saver, store? : &@moonbitstack/moonstate/spec.Store, executor? : &@moonbitstack/moonstate/spec.Executor) -> @agent.Agent raise @moonbitstack/moonstate/spec.Refused
 
 pub let default_limits : @agent.Limits
 
@@ -40,31 +38,31 @@ pub let default_options : @agent.Options
 
 pub fn describe(@agent.AgentError) -> String
 
-pub let executor_key : @moondi.Key[&@moonstate.Executor]
+pub let executor_key : @moondi.Key[&@moonbitstack/moonstate/spec.Executor]
 
 pub fn handoff_tool(Array[String]) -> @agent.ToolSpec
 
-pub fn memory_module(saver? : &@moonstate.Saver, store? : &@moonstate.Store, lifetime? : @moondi.Lifetime) -> @moondi.Module
+pub fn memory_module(saver? : &@moonbitstack/moonstate/spec.Saver, store? : &@moonbitstack/moonstate/spec.Store, lifetime? : @moondi.Lifetime) -> @moondi.Module
 
 pub let middleware_key : @moondi.SetKey[&@agent.Middleware]
 
 pub fn middleware_module(&@agent.Middleware, lifetime? : @moondi.Lifetime) -> @moondi.Module
 
-pub async fn multi_chain_comparison(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], Array[@agent.Prediction], adapter? : &@agent.Adapter, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+pub async fn multi_chain_comparison(&@moonbitstack/moonmuse/spec.Provider, String, @agent.SigSpec, Map[String, @json.Json], Array[@agent.Prediction], adapter? : &@agent.Adapter, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
 pub async fn[T, R] parallel_batch(ArrayView[T], async (T) -> R raise @agent.AgentError, concurrency? : Int32) -> Array[R] raise @agent.AgentError
 
 pub fn plan_and_execute(@agent.AgentConfig, limit? : Int32, replan? : Bool) -> @agent.AgentConfig
 
-pub async fn predict(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, feedback? : String, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+pub async fn predict(&@moonbitstack/moonmuse/spec.Provider, String, @agent.SigSpec, Map[String, @json.Json], adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, feedback? : String, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
-pub async fn program_of_thought(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], &@agent.CodeRunner, max_steps? : Int32, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+pub async fn program_of_thought(&@moonbitstack/moonmuse/spec.Provider, String, @agent.SigSpec, Map[String, @json.Json], &@agent.CodeRunner, max_steps? : Int32, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
-pub let provider_key : @moondi.Key[&@moonmuse.Provider]
+pub let provider_key : @moondi.Key[&@moonbitstack/moonmuse/spec.Provider]
 
 pub fn react(reasoning_prompt? : String, interval? : Int32) -> @agent.Strategy
 
-pub async fn refine(&@moonmuse.Provider, String, @agent.SigSpec, Map[String, @json.Json], Int32, (@agent.Prediction) -> (Double, String?), seed? : Bytes, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, threshold? : Double, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
+pub async fn refine(&@moonbitstack/moonmuse/spec.Provider, String, @agent.SigSpec, Map[String, @json.Json], Int32, (@agent.Prediction) -> (Double, String?), seed? : Bytes, adapter? : &@agent.Adapter, demos? : Array[@agent.Demo], instructions? : String, threshold? : Double, options? : @agent.Options) -> @agent.Prediction raise @agent.AgentError
 
 #callsite(autofill(loc))
 pub fn refused_at(String, loc~ : SourceLoc) -> @agent.AgentError
@@ -73,13 +71,13 @@ pub fn resolve_agent(@moondi.Scope) -> @agent.Agent raise
 
 pub fn rollout_extra(Map[String, @json.Json], Bytes, Int32) -> Map[String, @json.Json]
 
-pub let saver_key : @moondi.Key[&@moonstate.Saver]
+pub let saver_key : @moondi.Key[&@moonbitstack/moonstate/spec.Saver]
 
 pub fn[S : Eq + Hash] search(Array[@plan.GoapAction[S]], S, @plan.GoapGoal[S]) -> Array[String]?
 
 pub fn single_run(streaming? : Bool) -> @agent.Strategy
 
-pub let store_key : @moondi.Key[&@moonstate.Store]
+pub let store_key : @moondi.Key[&@moonbitstack/moonstate/spec.Store]
 
 pub fn structured_output(name? : String) -> @agent.Strategy
 

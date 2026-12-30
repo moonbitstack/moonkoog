@@ -141,7 +141,7 @@ async test "the system message is seeded once" {
   let _ = agent.run("hello")
   let messages = provider.seen()[0].messages
   assert_eq(messages.length(), 2)
-  assert_eq(messages[0].role, @moonmuse.System)
+  assert_eq(messages[0].role, @moonmuse.Role::System)
   assert_eq(messages[0].text_content(), "be brief")
 }
 

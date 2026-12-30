@@ -47,12 +47,12 @@ keywords = [
 description = "moonkoog — an agent framework for MoonBit: prebuilt agents and strategies over the moonstate graph engine, a middleware pipeline, planning, multi-agent composition, and the protocol adapters that put an agent behind MCP, A2A, ACP and the Agent Protocol."
 
 import {
-  "moonbitstack/moonmuse@0.5.0",
-  "moonbitstack/moonstate@0.4.1",
+  "moonbitstack/moonmuse@0.7.0",
+  "moonbitstack/moonstate@0.5.0",
   "moonbitstack/moonrag@0.4.0",
   "moonbitstack/moonmcp@0.4.0",
   "moonbitstack/moona2a@0.4.0",
-  "moonbitstack/moonacp@0.4.1",
+  "moonbitstack/moonacp@0.6.0",
   "moonbitstack/moonskill@0.4.0",
   "moonbitstack/moontel@0.6.0",
   "moonbitstack/moonjson@0.8.0",

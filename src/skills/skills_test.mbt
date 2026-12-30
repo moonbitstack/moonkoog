@@ -24,7 +24,7 @@ test "catalog: an empty install says so" {
 async test "skills: the listing is in the instructions and the body is one call away" {
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call(
           "call_1",
           @skills.load_tool,

@@ -2,7 +2,7 @@
 /// A reply that asks for a handover.
 fn handoff_reply(to : String) -> @moonmuse.Reply {
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, [
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
       @moonmuse.Part::call(
         "call_1",
         @multi.handoff_tool_name,

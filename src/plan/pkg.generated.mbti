@@ -5,11 +5,11 @@ import {
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonmind/goap",
   "moonbitstack/moonmind/mcts",
-  "moonbitstack/moonstate",
+  "moonbitstack/moonstate/spec",
 }
 
 // Values
-pub fn advance(@agent.Runtime, @agent.AgentState, @moonstate.Run, replan~ : Bool) -> Array[@moonstate.Step[@agent.AgentState, @agent.Update]]
+pub fn advance(@agent.Runtime, @agent.AgentState, @spec.Run, replan~ : Bool) -> Array[@spec.Step[@agent.AgentState, @agent.Update]]
 
 pub let advance_node : String
 
@@ -25,7 +25,7 @@ pub let plan_key : String
 
 pub fn plan_slots() -> Array[@agent.TuneSlot]
 
-pub async fn planner(@agent.Runtime, @agent.AgentState, @moonstate.Run, limit~ : Int32) -> Array[@moonstate.Step[@agent.AgentState, @agent.Update]]
+pub async fn planner(@agent.Runtime, @agent.AgentState, @spec.Run, limit~ : Int32) -> Array[@spec.Step[@agent.AgentState, @agent.Update]]
 
 pub let planner_node : String
 
@@ -35,7 +35,7 @@ pub fn[S : Eq + Hash] search(Array[GoapAction[S]], S, GoapGoal[S]) -> Array[Stri
 
 pub fn search_flag_world(Array[@goap.GoapAction], @goap.WorldState, @goap.GoapGoal, max_expansions? : Int32) -> Array[String]?
 
-pub fn step(@agent.Runtime, @agent.AgentState, @moonstate.Run) -> Array[@moonstate.Step[@agent.AgentState, @agent.Update]]
+pub fn step(@agent.Runtime, @agent.AgentState, @spec.Run) -> Array[@spec.Step[@agent.AgentState, @agent.Update]]
 
 pub let step_node : String
 

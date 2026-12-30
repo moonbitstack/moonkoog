@@ -218,7 +218,7 @@ pub async fn planner(
 /// The task the run was asked to do: the first user message, which is the one the plan is for.
 fn last_task(state : @agent.AgentState) -> String {
   for message in state.messages {
-    if message.role is @moonmuse.User {
+    if message.role is @moonmuse.Role::User {
       return message.text_content()
     }
   }
@@ -281,7 +281,7 @@ fn last_round_failed(state : @agent.AgentState) -> Bool {
   let mut index = state.messages.length() - 1
   while index >= 0 {
     let message = state.messages[index]
-    if message.role is @moonmuse.Tool {
+    if message.role is @moonmuse.Role::Tool {
       for part in message.parts {
         match part {
           @moonmuse.Part::Result(error~, ..) => if error { return true }

@@ -225,7 +225,7 @@ fn clear_results(
   let cleared_positions : Array[Int32] = []
   while index >= 0 {
     let message = messages[index]
-    if message.role is @moonmuse.Tool {
+    if message.role is @moonmuse.Role::Tool {
       seen = seen + 1
       if seen > keep {
         cleared_positions.push(index)
@@ -262,7 +262,8 @@ fn keep_last(
   let out : Array[@moonmuse.Message] = []
   let mut index = 0
   while index < total {
-    if index >= start || (index == 0 && messages[0].role is @moonmuse.System) {
+    if index >= start ||
+      (index == 0 && messages[0].role is @moonmuse.Role::System) {
       out.push(messages[index])
     }
     index = index + 1

@@ -8,7 +8,7 @@ fn says(text : String) -> @moonmuse.Reply {
 /// A reply that asks for one tool call.
 fn calls(name : String, args : Json) -> @moonmuse.Reply {
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, [
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
       @moonmuse.Part::call("call_1", name, args),
     ]),
     finish=@moonmuse.Finish::Calls,

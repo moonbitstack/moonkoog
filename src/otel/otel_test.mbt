@@ -36,7 +36,7 @@ async test "otel: a run becomes an invoke_agent span with a tool span under it" 
   let otel = @otel.Otel::new(tracer=test_tracer(sink), now=test_clock())
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call("call_1", "echo", Json::object(Map([]))),
       ]),
       finish=@moonmuse.Finish::Calls,
@@ -76,7 +76,7 @@ async test "otel: a failed tool call marks its span as an error" {
   let otel = @otel.Otel::new(tracer=test_tracer(sink), now=test_clock())
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call("call_1", "missing", Json::object(Map([]))),
       ]),
       finish=@moonmuse.Finish::Calls,

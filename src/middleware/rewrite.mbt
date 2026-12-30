@@ -56,7 +56,7 @@ fn rewrite_request(
 fn last_user_text(messages : Array[@moonmuse.Message]) -> String {
   let mut index = messages.length() - 1
   while index >= 0 {
-    if messages[index].role is @moonmuse.User {
+    if messages[index].role is @moonmuse.Role::User {
       return messages[index].text_content()
     }
     index = index - 1
