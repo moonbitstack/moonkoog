@@ -82,16 +82,16 @@ pub impl MemoryTier for WorkingMemory with fn recall(self, query, limit, _as_of)
 }
 
 ///|
-/// Mid-term episodic memory tier backed by `@moonrag.Bm25Index`.
+/// Mid-term episodic memory tier backed by `@sparse.SparseIndex` (BM25).
 pub struct EpisodicMemory {
-  index : @moonrag.Bm25Index
+  index : @sparse.SparseIndex
   by_id : Map[String, MemoryItem]
 }
 
 ///|
 /// Construct an [`EpisodicMemory`] tier.
 pub fn EpisodicMemory::new() -> EpisodicMemory {
-  { index: @moonrag.Bm25Index::new(), by_id: Map([]), }
+  { index: @sparse.SparseIndex::new(), by_id: Map([]), }
 }
 
 ///|

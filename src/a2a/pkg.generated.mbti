@@ -2,14 +2,14 @@
 package "moonbitstack/moonkoog/a2a"
 
 import {
-  "moonbitstack/moona2a",
+  "moonbitstack/moona2a/core",
   "moonbitstack/moonkoog/agent",
 }
 
 // Values
-pub fn executor(@agent.Agent) -> @moona2a.CallableExecutor
+pub fn executor(@agent.Agent) -> @core.CallableExecutor
 
-pub fn remote_tool(&@moona2a.Transport, name~ : String, description~ : String) -> @agent.ToolSpec
+pub fn remote_tool(&@core.Transport, name~ : String, description~ : String) -> @agent.ToolSpec
 
 // Errors
 

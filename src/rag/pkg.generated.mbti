@@ -3,15 +3,15 @@ package "moonbitstack/moonkoog/rag"
 
 import {
   "moonbitstack/moonkoog/agent",
-  "moonbitstack/moonrag",
+  "moonbitstack/moonrag/spec",
 }
 
 // Values
-pub fn passage(Int32, @moonrag.Scored) -> String
+pub fn passage(Int32, @spec.Scored) -> String
 
-pub fn passages(Array[@moonrag.Scored]) -> String
+pub fn passages(Array[@spec.Scored]) -> String
 
-pub fn retrieval_tool(&@moonrag.Retriever, limit? : Int32, name? : String) -> @agent.ToolSpec
+pub fn retrieval_tool(&@spec.Retriever, limit? : Int32, name? : String) -> @agent.ToolSpec
 
 pub let search_tool : String
 
@@ -19,7 +19,7 @@ pub let search_tool : String
 
 // Types and methods
 pub struct Rag {
-  retriever : &@moonrag.Retriever
+  retriever : &@spec.Retriever
   limit : Int32
   label : String
 }
@@ -27,7 +27,7 @@ pub async fn Rag::after_agent(Self, @agent.RunContext, @agent.AgentState) -> Arr
 pub async fn Rag::before_agent(Self, @agent.RunContext) -> Array[@agent.Update]
 pub fn Rag::install(Self, @agent.Tools) -> Unit
 pub fn Rag::name(Self) -> String
-pub fn Rag::new(&@moonrag.Retriever, limit? : Int32, label? : String) -> Self
+pub fn Rag::new(&@spec.Retriever, limit? : Int32, label? : String) -> Self
 pub fn Rag::slots(Self) -> Array[@agent.TuneSlot]
 pub fn Rag::with_profile(Self, @agent.CompiledProfile) -> Self
 pub async fn Rag::wrap_model(Self, @agent.RunContext, @agent.ModelCall, async (@agent.ModelCall) -> @agent.ModelOutcome) -> @agent.ModelOutcome

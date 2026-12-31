@@ -5,10 +5,8 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitstack/moondata/dataset",
-  "moonbitstack/mooneval/spec",
   "moonbitstack/moonknob",
   "moonbitstack/moonkoog/agent",
-  "moonbitstack/moonrag",
 }
 
 // Values
@@ -22,7 +20,7 @@ pub fn dominates(TrialRecord, TrialRecord) -> Bool
 
 pub fn evaluate_profile(Array[EvalCase], @agent.CompiledProfile, (EvalCase, @agent.CompiledProfile) -> @agent.Prediction, (EvalCase, @agent.Prediction) -> RichScore, dataset_name? : String) -> EvalSummary
 
-pub fn is_significant_gain(@spec.Report, @spec.Report, alpha? : Double, min_gain? : Double) -> Bool
+pub fn is_significant_gain(@moonbitstack/mooneval/spec.Report, @moonbitstack/mooneval/spec.Report, alpha? : Double, min_gain? : Double) -> Bool
 
 pub fn pareto_frontier(Array[TrialRecord]) -> Array[TrialRecord]
 
@@ -114,14 +112,14 @@ pub(all) struct EvalCase {
   context : Array[String]
 }
 pub fn EvalCase::new(String, Map[String, @json.Json], String, context? : Array[String]) -> Self
-pub fn EvalCase::to_mooneval(Self) -> @spec.Case
+pub fn EvalCase::to_mooneval(Self) -> @moonbitstack/mooneval/spec.Case
 
 pub(all) struct EvalSummary {
   mean_score : Double
   total_tokens : Int32
   mean_latency_us : Double
   feedbacks : Array[String]
-  report : @spec.Report
+  report : @moonbitstack/mooneval/spec.Report
 }
 
 pub struct IntrospectiveTune {
@@ -144,9 +142,9 @@ pub impl Optimizer for JointTune
 pub struct KnnFewShot {
   k : Int32
   demos : Array[@agent.Demo]
-  embedder : &@moonrag.Embedder
+  embedder : &@moonbitstack/moonrag/spec.Embedder
 }
-pub fn KnnFewShot::new(&@moonrag.Embedder, k? : Int32, demos? : Array[@agent.Demo]) -> Self
+pub fn KnnFewShot::new(&@moonbitstack/moonrag/spec.Embedder, k? : Int32, demos? : Array[@agent.Demo]) -> Self
 pub async fn KnnFewShot::select(Self, String) -> Array[@agent.Demo]
 
 pub struct LabeledFewShot {

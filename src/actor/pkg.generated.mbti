@@ -3,16 +3,16 @@ package "moonbitstack/moonkoog/actor"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moona2a",
+  "moonbitstack/moona2a/spec",
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonsync",
   "moonbitstack/moonsync/chan",
 }
 
 // Values
-pub fn from_a2a_message(Topic, String, @moona2a.Message, reply_to? : String) -> Envelope
+pub fn from_a2a_message(Topic, String, @spec.Message, reply_to? : String) -> Envelope
 
-pub fn to_a2a_message(Envelope) -> @moona2a.Message
+pub fn to_a2a_message(Envelope) -> @spec.Message
 
 // Errors
 pub(all) suberror ActorError {

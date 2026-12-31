@@ -1,6 +1,7 @@
 import {
   "moonbitstack/moonkoog/agent",
   "moonbitstack/moonrag",
+  "moonbitstack/moonrag/sparse",
   "moonbitstack/moonpgq",
   "moonbitstack/moonpgq/memory" @pgq_mem,
   "moonbitstack/moonpgq/cypher",

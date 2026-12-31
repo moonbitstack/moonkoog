@@ -5,7 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moonpgq",
   "moonbitstack/moonpgq/cypher",
-  "moonbitstack/moonrag",
+  "moonbitstack/moonrag/sparse",
 }
 
 // Values
@@ -30,7 +30,7 @@ pub fn ContextGraph::remember(Self, MemoryItem) -> Unit
 pub impl MemoryTier for ContextGraph
 
 pub struct EpisodicMemory {
-  index : @moonrag.Bm25Index
+  index : @sparse.SparseIndex
   by_id : Map[String, MemoryItem]
 }
 pub fn EpisodicMemory::name(Self) -> String
