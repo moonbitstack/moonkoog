@@ -1,6 +1,6 @@
 name = "moonbitstack/moonkoog"
 
-version = "0.10.2"
+version = "0.10.3"
 
 readme = "README.md"
 
@@ -49,7 +49,7 @@ description = "moonkoog — an agent framework for MoonBit: prebuilt agents and 
 import {
   "moonbitstack/moonmuse@0.7.1",
   "moonbitstack/moonstate@0.5.1",
-  "moonbitstack/moonrag@0.6.0",
+  "moonbitstack/moonrag@0.6.1",
   "moonbitstack/moonmcp@0.4.2",
   "moonbitstack/moona2a@0.4.2",
   "moonbitstack/moonacp@0.6.1",
@@ -69,10 +69,10 @@ import {
   "moonbitstack/moondata@0.5.0",
   "moonbitstack/moonopt@0.4.0",
   "moonbitstack/moonml@0.6.1",
-  "moonbitstack/mooneval@0.4.0",
+  "moonbitstack/mooneval@0.4.1",
   "moonbitstack/moontest@0.3.1",
   "moonbitstack/moondl@0.5.1",
-  "moonbitstack/moonrl@0.6.0",
+  "moonbitstack/moonrl@0.6.1",
   "moonbitstack/moonjax@0.5.0",
   "moonbitstack/moonvec@0.4.0",
   "moonbitlang/async@0.22.11",
